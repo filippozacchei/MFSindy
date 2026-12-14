@@ -10,7 +10,9 @@ with sigma carried. A hollow marker is a support the strategy could not choose:
 its weak system has fewer than two equations per library term. A PDE has two
 spatial supports, one line each. Every figure is drawn twice: median L1 with
 its interquartile band, and the exact-support rate (share of runs with L0 = 0,
-whose median is 0 almost everywhere), as ``*_exact``.
+whose median is 0 almost everywhere), as ``*_exact``. A ring around a point marks
+a support the selection rule chose, its area proportional to the share of runs
+that chose it.
 
 The kappa tables are cached in results/kappa (the PDE ones take minutes to
 hours); a missing table is computed, and ``--tables`` recomputes them all. A
@@ -94,6 +96,16 @@ def n_trajectories(part: int, rung: str, cfg) -> int:
     return cfg.n_hf if rung == "HF" else cfg.n_hf + cfg.n_lf
 
 
+#: Marker size of the ring of a support every run chose; the area scales with the share.
+RING_MS = 11.0
+
+
+def support_key(case: str, H):
+    """A support as ``errors_by_support`` keys it: a tuple for a PDE, a float for an ODE."""
+
+    return tuple(map(float, np.ravel(H))) if case in PDES else float(np.ravel(H)[0])
+
+
 METRICS = {"l1": (0, r"median $L_1$", ""), "exact": (1, r"exact support (%)", "_exact")}
 
 
@@ -105,12 +117,16 @@ def panel(ax, case: str, part: int, *, refresh: bool, metric: str = "l1") -> boo
     if errors is None:
         return False
     table = kappa_table(case, part, module, cfg, record, refresh=refresh)
+    chosen = record.get("supports", {})
     true = np.asarray(record["true"])                                   # ODEs (terms, equations), PDEs (equations, terms)
     n_terms = true.shape[1] if case in PDES else true.shape[0]
     for rung in RUNGS[part]:
-        x, mid, lo, hi, ok, space = [], [], [], [], [], []
+        x, mid, lo, hi, ok, space, share = [], [], [], [], [], [], []
+        picks = [support_key(case, h) for h in chosen.get(rung, [])]
         for H, kappa, K in zip(table["H_xt"], table["kappa_median"], table["K"]):
-            e = errors[rung][tuple(map(float, H)) if case in PDES else float(H)][:, METRICS[metric][0]]
+            key = support_key(case, H)
+            share.append(picks.count(key) / len(picks) if picks else 0.0)
+            e = errors[rung][key][:, METRICS[metric][0]]
             x.append(kappa)
             if metric == "l1":
                 mid.append(np.median(e)); lo.append(np.quantile(e, 0.25)); hi.append(np.quantile(e, 0.75))
@@ -118,7 +134,7 @@ def panel(ax, case: str, part: int, *, refresh: bool, metric: str = "l1") -> boo
                 mid.append(100 * np.mean(e == 0)); lo.append(np.nan); hi.append(np.nan)
             ok.append(n_trajectories(part, rung, cfg) * K >= MIN_ROWS_PER_TERM * n_terms)
             space.append(float(np.ravel(H)[0]) if case in PDES else 0.0)
-        x, mid, lo, hi, ok, space = map(np.asarray, (x, mid, lo, hi, ok, space))
+        x, mid, lo, hi, ok, space, share = map(np.asarray, (x, mid, lo, hi, ok, space, share))
         color = COLORS[part][rung]
         # one line per spatial support, the narrower solid
         for ls, h in zip(("-", "--"), np.unique(space)):
@@ -129,8 +145,12 @@ def panel(ax, case: str, part: int, *, refresh: bool, metric: str = "l1") -> boo
             ax.plot(x[on][order], mid[on][order], color=color, lw=0.9, ls=ls)
         ax.plot(x[ok], mid[ok], "o", ms=3, color=color)
         ax.plot(x[~ok], mid[~ok], "o", ms=3, mfc="white", color=color)
+        for xi, yi, si in zip(x, mid, share):
+            if si > 0:
+                ax.plot(xi, yi, "o", ms=RING_MS * np.sqrt(si), mfc="none", mew=0.7, color=color, alpha=0.8)
     ax.axvline(1.0, color="0.6", lw=0.6, ls=":")
     ax.set_xscale("log")
+    ax.margins(x=0.08)  # room for the rings at either end
     if metric == "l1":
         ax.set_yscale("log")
     else:
@@ -155,6 +175,8 @@ def figure(part: int, *, refresh: bool, metric: str = "l1") -> None:
     handles = [Line2D([], [], color=COLORS[part][r], lw=0.9, marker="o", ms=3, label=LABELS[part].get(r, r))
                for r in rungs]
     handles += [Line2D([], [], color="0.4", ls="none", marker="o", ms=3, mfc="white", label="not admissible"),
+                Line2D([], [], color="0.4", ls="none", marker="o", ms=RING_MS * np.sqrt(0.5), mfc="none",
+                       mew=0.7, label="selected"),
                 Line2D([], [], color="0.4", lw=0.9, label=r"$h_x = W/8$"),
                 Line2D([], [], color="0.4", lw=0.9, ls="--", label=r"$h_x = W/4$")]
     fig.legend(handles=handles, loc="upper center", ncol=len(handles), frameon=False, columnspacing=1.0,

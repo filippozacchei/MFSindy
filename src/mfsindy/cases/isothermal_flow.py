@@ -468,8 +468,14 @@ def _ns_dataset_batch(
     *,
     grid: np.ndarray,
     t: np.ndarray,
+    component_scale: np.ndarray,
 ) -> MultiTrajectoryGLSData:
+    """One run's HF and LF observations. The noise levels are the density's;
+    each field gets the same level relative to its own spread
+    (``component_scale``, the spreads relative to the density's), as in the
+    vorticity case."""
     rng = np.random.default_rng(cfg.seed_base + 100 * run_idx)
+    component_scale = np.asarray(component_scale, dtype=float)
 
     if cfg.window is not None:
         U, _, _ = generate_isothermal_ns_dataset(
@@ -479,8 +485,8 @@ def _ns_dataset_batch(
         windows, width = ns_observation_windows(cfg.N, cfg.L, cfg.n_hf + cfg.n_lf, cfg.window, rng)
         clean = [U[idx] for idx in windows]
         return MultiTrajectoryGLSData(
-            hf=[w + noise_hf_abs * rng.standard_normal(w.shape) for w in clean[:cfg.n_hf]],
-            lf=[w + noise_lf_abs * rng.standard_normal(w.shape) for w in clean[cfg.n_hf:]],
+            hf=[w + noise_hf_abs * component_scale * rng.standard_normal(w.shape) for w in clean[:cfg.n_hf]],
+            lf=[w + noise_lf_abs * component_scale * rng.standard_normal(w.shape) for w in clean[cfg.n_hf:]],
             t_argument=t,
             metadata={"grid": np.ascontiguousarray(grid[:width, :width]),
                       "weak_seed": cfg.seed_base + 100_000 + run_idx, "windows": windows},
@@ -498,7 +504,7 @@ def _ns_dataset_batch(
                 RT=cfg.RT,
                 seed=cfg.seed_base + run_idx * 1000 + offset + j,
             )
-            noise = noise_abs * rng.standard_normal(size=U_clean.shape)
+            noise = noise_abs * component_scale * rng.standard_normal(size=U_clean.shape)
             data.append(U_clean + noise)
         return data
 
@@ -758,7 +764,13 @@ def run_ns_isothermal_multi_trajectory_gls_experiment(
         seed=cfg.seed_base,
     )
 
-    state_std = float(np.std(U_ref[:,:,:,2]))
+    # Noise relative to each field's spread on the reference flow: the levels
+    # passed around are the density's, and the other fields get theirs scaled by
+    # their own spreads. The group weighting needs only the HF/LF variance ratio,
+    # which is the same for every field.
+    spreads = np.std(U_ref, axis=(0, 1, 2))
+    state_std = float(spreads[2])
+    component_scale = spreads / state_std
 
     def _reference_state_std(_: NSIsothermalMultiTrajectoryGLSConfig) -> float:
         return state_std
@@ -771,6 +783,7 @@ def run_ns_isothermal_multi_trajectory_gls_experiment(
             noise_lf,
             grid=grid_ref,
             t=t_ref,
+            component_scale=component_scale,
         )
     # Truth is the equations ``compressible`` integrates, written out in the
     # library's own feature names -- not a weak-SINDy fit of the clean flow,

@@ -160,9 +160,11 @@ def thumb_ns(ax) -> None:
     cfg = load_main("isothermal_flow", 1).make_config()
     U, t, grid = N.generate_isothermal_ns_dataset(N=cfg.N, Nt=cfg.Nt, L=cfg.L, T=cfg.T, mu=cfg.mu,
                                                   RT=cfg.RT, ic=cfg.ic, seed=cfg.seed_base)
-    # As the Monte Carlo does: noise relative to the density's spread on the reference flow.
-    std = float(np.std(U[:, :, :, 2]))
-    batch = N._ns_dataset_batch(0, cfg, cfg.noise_hf_rel * std, cfg.noise_lf_rel * std, grid=grid, t=t)
+    # As the Monte Carlo does: noise relative to each field's spread on the reference flow.
+    spreads = np.std(U, axis=(0, 1, 2))
+    std = float(spreads[2])
+    batch = N._ns_dataset_batch(0, cfg, cfg.noise_hf_rel * std, cfg.noise_lf_rel * std, grid=grid, t=t,
+                                component_scale=spreads / std)
     windows = batch.metadata["windows"]
     picked = spread_windows(windows, range(cfg.n_hf, len(windows)), 2, chosen=range(cfg.n_hf))
     shown = [(k, HF if k < cfg.n_hf else LF) for k in picked]
