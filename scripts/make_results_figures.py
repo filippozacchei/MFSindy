@@ -381,7 +381,7 @@ def medians(ax, df: pd.DataFrame, part: Part) -> None:
         else:
             ax.text(columns[1], row, rf"${mantissa}\cdot 10^{{{int(exponent)}}}$", ha="center", va="center",
                     fontsize=SMALL)
-        ax.text(columns[2], row, f"{exact[s]:.0f}", ha="center", va="center",
+        ax.text(columns[2], row, f"{exact[s]:.0f}%", ha="center", va="center",
                 fontdict={**BOLD, "size": SMALL} if exact[s] == best_exact else {"size": SMALL})
     bottom, top = rows(part)
     for y, lw in ((top, 0.9), (-0.5, 0.5), (bottom, 0.9)):

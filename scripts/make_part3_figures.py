@@ -33,12 +33,12 @@ show the data the identification sees.
   the noise on omega_2 with its true and its estimated standard deviation
   (mfsindy.noise_estimation), over the first NOISE_SHOWN seconds.
 
-The run shown is the one whose trajectory has the median energy over the Monte
-Carlo's runs (median_run): the most typical trajectory, chosen from the data
-alone, before any method is looked at. Its forecasts, with true and with
-estimated variances, are recomputed once and kept beside the results
-(run_record); ``--record`` draws another record instead, e.g.
-a draft run's. Every figure shows the same run.
+The run shown is the Monte Carlo's most typical in outcome (typical_run): the
+run closest to the median on every one of TYPICAL_METRICS for each of
+FORECAST_RUNGS at once, so no method is shown at its best or its worst. Its
+forecasts, with true and with estimated variances, are recomputed once and kept
+beside the results (run_record); ``--record`` draws another record instead,
+e.g. a draft run's. Every figure shows the same run.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ from matplotlib.patches import Arc, Circle
 
 from mfsindy.cases import double_pendulum_forecasting as D
 from mfsindy.noise_estimation import estimate_noise_variance
-from mfsindy.plots import DISPLAY, PAPER_RC, PAPER_WIDTH
+from mfsindy.plots import DISPLAY, PAPER_RC, PAPER_WIDTH, PART1_COLORS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "figures"
@@ -70,19 +70,18 @@ STATES = [r"$\theta_1$", r"$\omega_1$", r"$\theta_2$", r"$\omega_2$"]
 #: Seconds between the observations drawn, whatever the sampling step.
 SHOW_EVERY = 0.02
 #: Rungs whose forecasts are drawn: one fidelity alone, naive fusion, weighted
-#: fusion, each as (colour, line style). The colours are Okabe-Ito, which stay
-#: apart under the common colour-vision deficiencies, and the line styles keep
-#: the three apart in greyscale too.
-FORECAST_RUNGS = {"HF": ("#0072B2", (0, (1, 1))),
-                  "MF": ("#E69F00", (0, (5, 1.5, 1, 1.5))),
-                  "MF_w": ("#009E73", "-")}
-#: The known-against-estimated figure: WMF in its colour, estimated in Okabe-Ito
-#: vermillion, dashed.
-KNOWN_ESTIMATED = (("known $\\sigma$", "#009E73", "-"), ("estimated $\\sigma$", "#D55E00", (0, (3, 1.5))))
+#: fusion, each as (colour, line style). The colours are Parts I and II's, and
+#: the line styles keep the three apart in greyscale too.
+FORECAST_RUNGS = {"HF": (PART1_COLORS["HF"], (0, (1, 1))),
+                  "MF": (PART1_COLORS["MF"], (0, (5, 1.5, 1, 1.5))),
+                  "MF_w": (PART1_COLORS["MF_w"], "-")}
+#: The known-against-estimated figure: WMF in its colour, estimated in blue,
+#: dashed.
+KNOWN_ESTIMATED = (("known $\\sigma$", PART1_COLORS["MF_w"], "-"), ("estimated $\\sigma$", HF, (0, (3, 1.5))))
 #: The noise study: its LF levels, and the rungs drawn (in the forecast figure's
 #: colours and styles, with VMF added as WMF's closest rival).
 NOISE_LEVELS = (0.05, 0.1, 0.25, 0.5)
-NOISE_STUDY_RUNGS = {**FORECAST_RUNGS, "VMF": ("#CC79A7", (0, (4, 1.5)))}
+NOISE_STUDY_RUNGS = {**FORECAST_RUNGS, "VMF": (PART1_COLORS["VMF"], (0, (4, 1.5)))}
 #: Seconds and state component the noise-estimate figure shows.
 NOISE_SHOWN, NOISE_STATE = 4.0, 3
 #: Seconds of training drawn before the forecast, with its data in greys.
@@ -250,28 +249,23 @@ def observations(cfg, clean, noisy, t, future) -> None:
     save(fig, "double_pendulum_observations")
 
 
-def energy(cfg, y: np.ndarray) -> float:
-    """Mechanical energy of the double pendulum at state y = (theta_1, omega_1,
-    theta_2, omega_2), point masses on massless rods, up to a constant."""
-
-    t1, w1, t2, w2 = y
-    m1, m2, l1, l2, g = cfg.m1, cfg.m2, cfg.l1, cfg.l2, cfg.g
-    kinetic = 0.5 * (m1 + m2) * (l1 * w1) ** 2 + 0.5 * m2 * (l2 * w2) ** 2 \
-        + m2 * l1 * l2 * w1 * w2 * np.cos(t1 - t2)
-    potential = -(m1 + m2) * g * l1 * np.cos(t1) - m2 * g * l2 * np.cos(t2)
-    return float(kinetic + potential)
+#: The metrics, per rung of FORECAST_RUNGS, on which the run shown is typical.
+TYPICAL_METRICS = ("valid_time", "ens_rmse@5", "deriv_rmse@5")
 
 
-def median_run(cfg) -> int:
-    """The run whose trajectory has the median energy (the upper median for an
-    even number of runs). Energy is conserved, so the starting state gives it."""
+def typical_run(cfg) -> int:
+    """The run closest to the Monte Carlo median on all of TYPICAL_METRICS for
+    each rung of FORECAST_RUNGS: each value is ranked as a percentile over the
+    runs, and the run whose farthest percentile from the 50th is the nearest is
+    taken (the lowest run on a tie)."""
 
-    starts = {k: D.sample_double_pendulum_initial_condition(
-                  np.random.default_rng(cfg.seed_base + k), theta_range=cfg.theta_range,
-                  omega_range=cfg.omega_range)
-              for k in range(cfg.n_runs)}
-    order = sorted(starts, key=lambda k: energy(cfg, starts[k]))
-    return order[len(order) // 2]
+    import pandas as pd
+
+    table = pd.read_csv(Path(cfg.results_dir) / cfg.results_filename)
+    table = table[table.model.isin(FORECAST_RUNGS) & table.metric.isin(TYPICAL_METRICS)]
+    values = table.pivot_table(index="run", columns=["model", "metric"], values="value")
+    spread = (values.rank(pct=True) - 0.5).abs().max(axis=1)
+    return int(spread.idxmin())
 
 
 def run_record(cfg, run: int) -> dict:
@@ -496,7 +490,7 @@ def main() -> None:
     if args.record is not None:
         record = load_record(args.record)
     elif (Path(cfg.results_dir) / cfg.results_filename).exists():
-        record = run_record(cfg, median_run(cfg))
+        record = run_record(cfg, typical_run(cfg))
         cfg_estimated = make_config(estimate_noise=True)
         if (Path(cfg_estimated.results_dir) / cfg_estimated.results_filename).exists():
             estimated = run_record(cfg_estimated, record["run"])
