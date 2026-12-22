@@ -97,6 +97,12 @@ scripts/run_all.sh --all                     # every case; the PDEs need a clust
 python examples/double_pendulum/main3.py     # Part III (see the notebook for the noise study)
 ```
 
+One exception to exact reproduction across machines: the Lorenz Part I noise levels are scaled by
+the spread of a 100 s reference trajectory (`_lorenz_reference_state_std`), and the Lorenz system
+is chaotic, so floating-point differences between platforms change that spread by a few percent.
+On another machine the Lorenz Part I coefficient errors then differ from the committed table by a
+few percent and the recovered supports agree, while every other case reproduces to rounding error.
+
 Note that a run writes its table in place: a quick check overwrites the committed table of that
 case, and `git checkout examples/` restores it. The full study ran on one cluster node per case
 (`scripts/cluster/run_all.pbs`, `scripts/cluster/run_part3.pbs`, PBS); the job scripts list the
