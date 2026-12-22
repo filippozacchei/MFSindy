@@ -10,7 +10,7 @@
 # for the peak memory per worker that run_all.pbs uses as NS_GB.
 
 N=${N:-32}
-ROOT=/u/zacchei/WLS-Sindy
+ROOT="${PBS_O_WORKDIR:-$(pwd)}"   # the repository root: run qsub from there
 LOG="$ROOT/scripts/cluster/check_ns_${N}_${PBS_JOBID:-local}.log"
 OUT="$ROOT/scripts/cluster/check_ns_${N}_out"
 cd "$ROOT" || exit 1

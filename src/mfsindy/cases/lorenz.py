@@ -1,6 +1,19 @@
-# ---------------------------------------------------------------------------
-# Lorenz system: generators and true coefficients
-# ---------------------------------------------------------------------------
+"""Lorenz-63 benchmark: dynamics, data generators and the Part I / Part II experiments.
+
+dx/dt = sigma (y - x), dy/dt = x (rho - z) - y, dz/dt = x y - beta z, with
+(sigma, rho, beta) = (10, 28, 8/3), identified in the degree-2 polynomial library
+[x, y, z, x^2, x y, x z, y^2, y z, z^2] (``build_true_coefficient_matrix``).
+
+- Part I (``examples/lorenz/main1.py``): one HF trajectory (1% noise) and ten LF
+  trajectories (25% noise), from random initial conditions; the eight Part I
+  strategies (``mfsindy.experiments.PART1_METHODS``) on the stacked weak systems.
+- Part II (``examples/lorenz/main2.py``): trajectories whose noise follows
+  ``lorenz_noise_variance``, sigma_i(t) = a s_i + b |x_i(t)| per component, fitted
+  with the four Part II weightings.
+
+``lorenz_kappa_by_support`` evaluates the validity ratio kappa of the weak
+covariance model at every candidate support.
+"""
 
 from __future__ import annotations
 
@@ -209,6 +222,8 @@ class LorenzMultiTrajectoryGLSConfig(MonteCarloConfig, EnsembleConfigMixin):
     # It also falls unevenly across the rungs. Whitening multiplies Theta and b
     # by roughly 1/sigma, so the weighted rungs feel a fixed ridge far less than
     # the unweighted ones, which would flatter the comparison the paper draws.
+    # The ensemble optimizer therefore uses a ridge of 1e-12 for every rung
+    # (BICEnsembleSTLSQ.alpha in mfsindy.experiments.selection).
     n_ensemble_models: int = 100
 
     # random seeds

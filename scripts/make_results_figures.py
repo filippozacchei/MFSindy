@@ -17,7 +17,6 @@ import importlib.util
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 import matplotlib
 matplotlib.use("Agg")

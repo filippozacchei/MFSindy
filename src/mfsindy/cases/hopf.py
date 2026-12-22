@@ -1,6 +1,21 @@
-# ---------------------------------------------------------------------------
-# Hopf oscillator: dynamics, trajectories, true coefficients
-# ---------------------------------------------------------------------------
+"""Hopf normal-form benchmark: dynamics, data generators and the Part I / Part II experiments.
+
+dx/dt = mu x - omega y - (x^2 + y^2) x, dy/dt = omega x + mu y - (x^2 + y^2) y,
+with (mu, omega) = (1, 5), identified in the degree-3 polynomial library
+(``build_true_hopf_coefficients``). The radial terms nearly cancel on the limit
+cycle, which makes this the case where thresholding is most likely to drop true
+terms.
+
+- Part I (``examples/hopf/main1.py``): one HF trajectory (1% noise) and ten LF
+  trajectories (25% noise), from random initial conditions; the eight Part I
+  strategies (``mfsindy.experiments.PART1_METHODS``) on the stacked weak systems.
+- Part II (``examples/hopf/main2.py``): trajectories whose noise follows
+  ``hopf_noise_variance``, sigma_i(t) = a s_i + b |x_i(t)| per component, fitted
+  with the four Part II weightings.
+
+``hopf_kappa_by_support`` evaluates the validity ratio kappa of the weak
+covariance model at every candidate support.
+"""
 
 from __future__ import annotations
 

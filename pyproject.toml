@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mfsindy"
 version = "0.1.0"
-description = "Weighted weak-form SINDy utilities, experiments, and reproducible assets."
+description = "Multi-fidelity weak-form SINDy with noise-aware (GLS) weighting: code and experiments of the paper."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -25,9 +25,10 @@ dependencies = [
   "numpy==2.2.6",
   "pandas==2.3.0",
   "pillow==11.3.0",
-  "pysindy @ git+https://github.com/filippozacchei/pysindy.git",
+  "pysindy @ git+https://github.com/filippozacchei/pysindy.git@93458478a99f12f1a86ebd32521a72a85ca03649",
   "scikit-learn==1.7.0",
   "scipy==1.15.3",
+  "seaborn==0.13.2",
   "tqdm==4.67.1"
 ]
 
@@ -42,8 +43,7 @@ dev = [
   "pre-commit>=3.7.0",
   "pytest>=8.1",
   "ruff>=0.4.0",
-  "mkdocs-jupyter>=0.24",
-  "seaborn"
+  "mkdocs-jupyter>=0.24"
 ]
 
 [tool.setuptools]
@@ -51,6 +51,9 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.black]
 line-length = 100
@@ -60,7 +63,7 @@ target-version = ["py310"]
 line-length = 100
 target-version = "py310"
 src = ["src", "examples", "docs"]
-extend-exclude = ["OLD", "videos", "paper", "presentations/media"]
+extend-exclude = ["scratch"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "C4", "NPY", "PTH", "RUF"]

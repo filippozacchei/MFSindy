@@ -21,11 +21,10 @@ procedure on its own (whitened, where weighted) weak system.
   system agree with each other without identifying anything, and the spread
   cannot see it (single-trajectory HF at the widest supports).
 
-Tested against the alternatives on the ODE benchmarks (scratch/esindy, scratch/
-support, scratch/mstls): WSINDy's MSTLS drops true terms when the library is small
-or terms nearly cancel; Tran-Bortz radius selection controls quadrature error
-only and ignores the noise; held-out and leave-one-out scores either saturate or
-overfit. BIC stays within 1.3x of the oracle threshold for every rung, and the
+Tested against the alternatives on the ODE benchmarks: WSINDy's MSTLS drops
+true terms when the library is small or terms nearly cancel; Tran-Bortz radius
+selection controls quadrature error only and ignores the noise; held-out and
+leave-one-out scores either saturate or overfit. BIC stays within 1.3x of the oracle threshold for every rung, and the
 spread rule within 1.3x of each rung's best support.
 """
 
@@ -326,6 +325,8 @@ def save_selection(cfg, run_idx: int, true_coefficients: np.ndarray, trace,
 
 
 def load_selection(cfg) -> Dict[str, Any]:
+    """The selection record ``save_selection`` wrote for ``cfg``'s Monte Carlo."""
+
     with open(selection_path(cfg), "rb") as fh:
         return pickle.load(fh)
 

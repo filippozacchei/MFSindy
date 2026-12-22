@@ -1,12 +1,10 @@
 # plot_utils.py
 """
-Plotting utilities for Burgers and Lorenz experiments.
+Plotting helpers for the isothermal-flow notebooks (data and noise previews).
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
-import seaborn as sns
 
 # Consistent colour scheme for Lorenz MF plots
 COLORS_MODELS = {
@@ -83,60 +81,6 @@ def plot_multifidelity_trajectories(grid, U_hf, U_lf, U_ref):
     ax.set_axis_off()
     ax.grid(False)
     plt.tight_layout(pad=0.05)
-    plt.show()
-
-
-def plot_initial_conditions(grid, flows, row_labels=None, save_path=None):
-    """Initial u, v and rho of several flows, one row per flow.
-
-    The 2D counterpart of the black initial-condition curves in the Burgers
-    figure: what differs between the flows of a run is the initial condition
-    (amplitudes and wavenumbers), so this is what the panel shows. u and v share
-    a diverging scale centred at zero, rho a sequential one, each column on one
-    scale so the flows can be compared.
-    """
-    import os
-
-    G = np.asarray(grid)
-    ics = [np.asarray(f)[:, :, 0, :] if np.ndim(f) == 4 else np.asarray(f) for f in flows]
-    extent = [G[..., 0].min(), G[..., 0].max(), G[..., 1].min(), G[..., 1].max()]
-    if row_labels is None:
-        row_labels = [f"flow {j + 1}" for j in range(len(ics))]
-
-    vel = max(np.abs(ic[..., :2]).max() for ic in ics)
-    rho_lo = min(ic[..., 2].min() for ic in ics)
-    rho_hi = max(ic[..., 2].max() for ic in ics)
-    columns = [
-        (r"$u_0$", "RdBu_r", -vel, vel),
-        (r"$v_0$", "RdBu_r", -vel, vel),
-        (r"$\rho_0$", "Purples", rho_lo, rho_hi),
-    ]
-
-    n = len(ics)
-    fig, axes = plt.subplots(n, 3, figsize=(4.2, 1.35 * n + 0.6), dpi=150, squeeze=False)
-    images = [None] * 3
-    for i, ic in enumerate(ics):
-        for c, (title, cmap, lo, hi) in enumerate(columns):
-            ax = axes[i, c]
-            images[c] = ax.imshow(ic[..., c].T, origin="lower", extent=extent,
-                                  cmap=cmap, vmin=lo, vmax=hi, interpolation="nearest")
-            ax.set_xticks([])
-            ax.set_yticks([])
-            for spine in ax.spines.values():
-                spine.set_visible(False)
-            if i == 0:
-                ax.set_title(title, fontsize=9)
-            if c == 0:
-                ax.set_ylabel(row_labels[i], fontsize=8)
-    for c in range(3):
-        cbar = fig.colorbar(images[c], ax=axes[:, c], orientation="horizontal",
-                            fraction=0.04, pad=0.03, aspect=12)
-        cbar.ax.tick_params(labelsize=7)
-        cbar.outline.set_visible(False)
-
-    if save_path is not None:
-        os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
-        fig.savefig(save_path, bbox_inches="tight", dpi=300, transparent=True)
     plt.show()
 
 

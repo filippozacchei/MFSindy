@@ -1,12 +1,10 @@
 # plot_utils.py
 """
-Plotting utilities for Burgers and Lorenz experiments.
+Plotting helpers for the pendulum notebooks (data and noise previews).
 """
 
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
-import seaborn as sns
 
 # Consistent colour scheme for Lorenz MF plots
 COLORS_MODELS = {

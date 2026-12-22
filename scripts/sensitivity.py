@@ -5,7 +5,7 @@ in advance. Each is varied here, one at a time, around the protocol:
 
   overlap      test functions per point on average: 1, 2 (protocol), 4
   order        test-function polynomial degree p: 2 (protocol), 16
-  grid         candidate supports: trimmed T/200..T/20 (protocol), wide to T/5
+  grid         candidate supports: T/100..T/5 (protocol), widened to T/200..T/5
 
 For each case, part and variant it runs the Monte Carlo and reports the paired
 median error ratio of the proposed weighting against each other rung, and the
@@ -93,7 +93,7 @@ def main() -> None:
     ap.add_argument("--cases", nargs="+", default=["lorenz", "pendulum"])
     ap.add_argument("--runs", type=int, default=20)
     ap.add_argument("--jobs", type=int, default=4)
-    ap.add_argument("--out", default=str(ROOT / "scratch" / "sensitivity"))
+    ap.add_argument("--out", default=str(ROOT / "results" / "sensitivity"))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

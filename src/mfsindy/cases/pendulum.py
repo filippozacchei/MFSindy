@@ -1,11 +1,18 @@
-# %% pendulum_utils.py
-"""
-Utilities for single-pendulum experiments:
-- dynamics and trajectory generators
-- true coefficient matrix for linear pendulum model
-- generic coefficient error function
-- multi-fidelity Hopf-style experiment for the pendulum
-- heteroscedastic GLS-style experiment for the pendulum
+"""Damped-pendulum benchmark: dynamics, data generators and the Part I / Part II experiments.
+
+The small-angle pendulum with viscous damping, dtheta/dt = omega,
+domega/dt = -(g/L) theta - c omega, identified in the linear library
+[theta, omega] (``build_true_pendulum_coefficients``).
+
+- Part I (``examples/pendulum/main1.py``): one HF trajectory (1% noise) and ten LF
+  trajectories (25% noise), from random initial conditions; the eight Part I
+  strategies (``mfsindy.experiments.PART1_METHODS``) on the stacked weak systems.
+- Part II (``examples/pendulum/main2.py``): trajectories whose noise follows
+  ``pendulum_noise_variance``, sigma_i(t) = a s_i + b |x_i(t)| per component, fitted
+  with the four Part II weightings.
+
+``pendulum_kappa_by_support`` evaluates the validity ratio kappa of the weak
+covariance model at every candidate support.
 """
 
 from __future__ import annotations

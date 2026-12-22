@@ -1,3 +1,27 @@
+"""The weighted weak form: GLS whitening of the weak SINDy system, and its diagnostics.
+
+Weak SINDy turns the data into the linear system Theta xi = b, one row per test
+function. Noise on the samples makes the rows' errors correlated (neighbouring
+test functions overlap) and, when the noise varies, of different sizes. To first
+order in the noise their covariance is
+
+    Cov[b] = V_dot D_sigma V_dot^T,
+
+where row k of V_dot holds the derivative of test function k at the samples and
+D_sigma the pointwise noise variances. ``WeightedWeakPDELibrary`` builds this
+covariance from a variance field (``spatiotemporal_weights``) and left-multiplies
+Theta and b by the inverse of its Cholesky factor (``whitener_mode="full"``), or by
+its diagonal only (``"diag"``), so that sparse regression on the whitened system
+is generalised least squares in weak space.
+
+- ``WeightedWeakPDELibrary``: the whitened library; ``DedupedWeakPDELibrary``: the
+  plain one, with duplicate test functions dropped (``drop_duplicate_domains``).
+- ``weak_system``: the (Theta, b) a fitted library poses for one trajectory.
+- ``weak_validity_ratio`` (ODEs) and ``pde_weak_validity_ratio`` (PDEs): kappa,
+  the size of the term the first-order covariance model neglects against the one
+  it keeps, per test function; ``weak_design_report`` summarises a built library.
+"""
+
 import warnings
 
 from typing import Sequence

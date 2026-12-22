@@ -1,14 +1,13 @@
-"""The Part III data figures: the double pendulum and what one run observes.
+"""The Part III figures: the double pendulum, what one run observes, and the forecasts.
 
-Three figures, with the manuscript's file names. The last two are drawn through
-the generators the Monte Carlo uses (examples/double_pendulum/main3.py), so they
-show the data the identification sees.
+The figures, with the manuscript's file names. The data are drawn through the
+generators the Monte Carlo uses (examples/double_pendulum/main3.py), so every
+figure shows the data the identification sees.
 
-- ``double_pendulum_schematic_tail``: the system, as forecasting.ipynb drew it --
-  rods, masses, angles and angular velocities, over the outer mass's last TAIL
-  seconds and a few ghosted earlier configurations. It shows an illustrative
-  state (SKETCH) close to the one the notebook showed: the runs' own HF
-  trajectories swing too little for the angles to read.
+- ``double_pendulum_schematic_tail``: the system -- rods, masses, angles and
+  angular velocities, over the outer mass's last TAIL seconds and a few ghosted
+  earlier configurations. It shows an illustrative state (SKETCH): the runs' own
+  HF trajectories swing too little for the angles to read.
 - ``double_pendulum_theta1_theta2``: configuration space, the run's trajectory
   and its HF and LF observations.
 - ``double_pendulum_observations``: the four states against time, observed over the

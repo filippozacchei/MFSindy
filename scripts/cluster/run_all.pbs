@@ -19,11 +19,11 @@
 #
 # Each case gets as many workers (Monte Carlo runs in parallel) as the node's
 # memory allows, capped at the cores: the peak memory of one worker was measured
-# with scratch/mem_probe.py and is listed below. The number of workers does not
+# once per case and is listed below. The number of workers does not
 # change the results (runs are seeded by index). Per-case logs are written to
 # examples/<case>/results/main<part>.log, this job's own to $LOG.
 
-ROOT=/u/zacchei/WLS-Sindy
+ROOT="${PBS_O_WORKDIR:-$(pwd)}"   # the repository root: run qsub from there
 LOG="$ROOT/scripts/cluster/run_all_${PBS_JOBID:-local}.log"
 cd "$ROOT" || exit 1
 

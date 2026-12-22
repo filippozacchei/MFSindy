@@ -19,7 +19,7 @@
 # change the results (runs are seeded by index). The log is written to
 # examples/double_pendulum/results/main3.log.
 
-ROOT=/u/zacchei/WLS-Sindy
+ROOT="${PBS_O_WORKDIR:-$(pwd)}"   # the repository root: run qsub from there
 cd "$ROOT" || exit 1
 
 source "${CONDA_ROOT:-$HOME/miniconda3}/etc/profile.d/conda.sh"

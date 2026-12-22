@@ -1,14 +1,18 @@
-# %% ns_isothermal_utils.py
-"""
-Isothermal compressible Navier–Stokes utilities.
+"""Isothermal compressible flow benchmark: solver, data and the Part I / Part II experiments.
 
-Includes:
+Two-dimensional isothermal compressible Navier-Stokes on a periodic domain,
+solved pseudo-spectrally (``compressible``), and identified in conservative form
+for the targets (rho u, rho v, rho) with a weak library on the monomials of
+(u, v, rho) (``ConservativeWeakPDELibrary``; analytic coefficients in
+``build_true_ns_isothermal_coefficients``).
 
-1) PDE + dataset generator
-2) Heteroscedastic noise sigma_i = a s_i + b |u_i| per component (Part 2, as in the ODE cases)
-3) Coefficient error metrics + generic MC wrapper
-4) Multi-fidelity SINDy experiment (Part 1: HF / LF / MF / MF_w)
-5) Heteroscedastic GLS experiment (Part 2: No weighting / Variance GLS / Ones GLS)
+- Part I (``examples/isothermal_flow/main1.py``): one flow per run, observed
+  through one HF (1% noise) and ten LF (25% noise) square windows of edge 2.5 on
+  the 5 x 5 periodic domain, at random positions (``ns_observation_windows``);
+  the noise is relative to each field's spread.
+  The eight Part I strategies.
+- Part II (``examples/isothermal_flow/main2.py``): noise sigma_i = a s_i + b |u_i|
+  per field, fitted with the four Part II weightings.
 """
 
 from __future__ import annotations
@@ -564,27 +568,6 @@ def _ns_make_weak_library(
         deduplicate=cfg.deduplicate,
         **common_kwargs,
     )
-
-
-def _ns_build_weak_block(
-    traj: np.ndarray,
-    cfg: NSIsothermalMultiTrajectoryGLSConfig,
-    *,
-    grid: np.ndarray,
-    variance_field: np.ndarray | None,
-    weak_seed: int,
-    whitener_mode: str = "full",
-) -> tuple[np.ndarray, np.ndarray]:
-    library = _ns_make_weak_library(
-        cfg,
-        grid,
-        variance_field=variance_field,
-        weak_seed=weak_seed,
-        whitener_mode=whitener_mode,
-    )
-    theta = np.asarray(library.fit_transform([traj])[0])
-    rhs = np.asarray(library.convert_u_dot_integral(traj))
-    return theta, rhs
 
 
 def _fit_stacked_weak_system(

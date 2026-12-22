@@ -89,3 +89,8 @@ results/lam_check/
 # Superseded result tables
 *_old.csv
 *_old.pkl
+
+# Local caches and generated outputs
+.cache/
+results/sensitivity/
+results/tables/

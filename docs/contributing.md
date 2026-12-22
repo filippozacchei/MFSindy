@@ -1,26 +1,39 @@
-# Documentation Source Guide
+# Contributing
 
-The public-facing docs are built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/). All Markdown pages live in this `docs/` folder and are rendered to GitHub Pages via the workflows under `.github/workflows/`.
-
-## Local preview
+## Development setup
 
 ```bash
+python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-mkdocs serve
 ```
 
-MkDocs will watch for file changes and refresh the browser automatically.
+## Checks
 
-## Adding pages
+```bash
+pytest                  # the test suite (tests/), about 15 s
+nox -s tests            # the same in a clean environment
+mkdocs build --strict   # the documentation site
+```
 
-1. Create a new Markdown file under `docs/`.
-2. Update `mkdocs.yml` to include the page in the navigation.
-3. Run `mkdocs serve` (or `mkdocs build --strict`) to ensure the site renders.
-4. Commit both the new page and the `mkdocs.yml` change so the GH Actions deployment picks it up.
+Style settings for ruff and black are in `pyproject.toml`.
 
-## Assets
+GitHub Actions runs the tests on every push and pull request (`.github/workflows/tests.yml`) and
+builds the documentation (`docs.yml`); `mkdocs-deploy.yml` publishes it from `main`.
 
-- Images: `docs/assets/images/`
-- LaTeX/TikZ snippets: `docs/assets/Tex/`
+## Changing an experiment
 
-Reference them with relative paths (e.g., `![caption](assets/images/foo.png)`), and commit the source assets so the static site builder can bundle them.
+Each case's pipeline is in `examples/<case>/main<part>.py` and its notebook imports from it, so a
+change made in one place reaches both. Runs are seeded by their index: after a change that is not
+meant to affect results, rerun a couple of runs (`python main1.py --runs 2`) and compare them with
+the first rows of the committed table (`git diff examples/<case>/results/`), then restore the table
+with `git checkout`.
+
+## Documentation
+
+The pages are Markdown under `docs/`, rendered with MkDocs Material. The notebooks in the site are
+symbolic links from `docs/notebooks/` to `examples/`, rendered as saved (not executed): rerun a
+notebook and save it after changing what it shows.
+
+1. Add or edit a page under `docs/`, and list it in the `nav` of `mkdocs.yml`.
+2. Run `mkdocs serve` and check the page renders.
+3. Images go under `docs/assets/images/`, referenced by relative path.

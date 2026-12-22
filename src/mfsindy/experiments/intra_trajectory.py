@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List
 
 import numpy as np
+import pandas as pd
 from mfsindy.weighted_weak_pde_library import weak_system
 
 from .base import (

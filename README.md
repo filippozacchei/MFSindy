@@ -1,82 +1,95 @@
 # MF-SINDy
 
-Multi-Fidelity Sparse Identification of Nonlinear Dynamics (MF-SINDy) extends the weak-form SINDy framework with heteroscedastic noise models, multi-fidelity training data, and GLS-style whitening. This repository contains the research code, documentation, and the scripts that reproduce the results of the accompanying paper.
+[![tests](https://github.com/filippozacchei/MFSindy/actions/workflows/tests.yml/badge.svg)](https://github.com/filippozacchei/MFSindy/actions/workflows/tests.yml)
+[![docs](https://github.com/filippozacchei/MFSindy/actions/workflows/mkdocs-deploy.yml/badge.svg)](https://filippozacchei.github.io/MFSindy/)
 
-The project follows the US-RSE recommendations for research software: a `src/` package installable with `pip`, reproducible experiments in `examples/`, versioned documentation, and automated quality gates via pre-commit + nox.
+Multi-fidelity sparse identification of nonlinear dynamics. MF-SINDy extends weak-form SINDy with a
+model of how measurement noise propagates into the weak system, and whitens the system by that
+covariance before sparse regression (generalised least squares in weak space). The same
+construction handles trajectories of different fidelity (Part I of the paper), noise that varies
+along a trajectory (Part II), and a forecasting problem whose true model is not in the library
+(Part III).
 
-## Repository Layout
-
-```
-.
-├── src/mfsindy               # installable Python package (pip/pyproject)
-├── examples/<case>           # one folder per test case: main1.py / main2.py (main3.py), notebooks, result tables
-├── scripts                   # Monte Carlo driver, figure and table scripts
-│   └── cluster               # PBS job scripts used for the full runs
-├── results                   # cross-case tables and figures
-├── tests                     # pytest suite
-├── docs                      # documentation entry point + assets
-└── pyproject.toml, noxfile.py, .pre-commit-config.yaml
-```
+This repository holds the code, the committed results, and the scripts that regenerate every
+figure and table of the paper. **Documentation: <https://filippozacchei.github.io/MFSindy/>**, with
+a [paper ↔ code map](https://filippozacchei.github.io/MFSindy/paper/) for readers and reviewers.
 
 ## Installation
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"   # installs mfsindy plus dev tooling
+git clone https://github.com/filippozacchei/MFSindy.git
+cd MFSindy
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest                       # 29 tests, about 15 s
 ```
 
-The package exposes reusable case modules (`mfsindy.cases.*`), plotting helpers, and the custom `WeightedWeakPDELibrary` implementation.
+The dependencies are pinned, including the fork of pysindy the weak libraries build on
+(`pyproject.toml`). Python 3.10 to 3.12.
 
-## Documentation & Research Assets
+## Start here
 
-- [Hosted documentation](https://filippozacchei.github.io/MFSindy/) (MkDocs Material) mirrors the Markdown under `docs/`. Use `mkdocs serve` for local previews; `.github/workflows/docs.yml` guards the build, while `.github/workflows/mkdocs-deploy.yml` publishes to GitHub Pages.
+- `examples/base/part1.ipynb`, `examples/base/part2.ipynb`: the whole method on a scalar ODE in a
+  few cells, with the package's own building blocks. Each runs in under two minutes.
+- `examples/<case>/part1.ipynb`, `part2.ipynb`, `examples/double_pendulum/part3.ipynb`: the results
+  of each benchmark. They read the committed tables, so they open in seconds.
 
-## Examples
+| Ingredient | Code |
+| --- | --- |
+| Whitened weak library, covariance $\dot V D_\sigma \dot V^\top$ | `src/mfsindy/weighted_weak_pde_library.py` (`WeightedWeakPDELibrary`) |
+| Estimator: bagged STLSQ, threshold by BIC, support by bagged spread | `src/mfsindy/experiments/selection.py` (`BICEnsembleSTLSQ`, `select_support`) |
+| Part I strategies (HF, LF, MF, PMF, VMF, WMF, ...) | `src/mfsindy/experiments/multi_trajectory.py` (`RUNG_BLOCKS`) |
+| Part II weightings (None, Unit, Diag, Full) | `examples/<case>/main2.py` (`METHODS`) |
+| Benchmarks | `src/mfsindy/cases/` (Lorenz, Hopf, pendulum, Burgers, isothermal flow, vorticity flow, double pendulum) |
+| Noise variance estimated from data | `src/mfsindy/noise_estimation.py` |
 
-Each standard case lives under `examples/<case>/` with `part1.ipynb` and `part2.ipynb` entry points. Typical workflow:
+## Repository layout
+
+```
+src/mfsindy/            the package: weighted weak library, estimator, Monte Carlo loops, benchmarks
+examples/<case>/        main1.py, main2.py (main3.py): each part as a script; notebooks; results/
+examples/base/          the two tutorials
+scripts/                run_all.sh (every Monte Carlo), figure and table scripts
+scripts/cluster/        PBS job scripts of the full study, and supplementary diagnostics
+results/                cross-case outputs: kappa tables, paired tests, figures
+tests/                  pytest suite
+docs/                   documentation site (MkDocs)
+```
+
+## Reproducing the results
+
+The result tables are committed (`examples/<case>/results/*.csv`), so the figures and tables can be
+regenerated without rerunning any experiment:
 
 ```bash
-cd examples/lorenz
-jupyter lab part1.ipynb   # multi-trajectory weighting scenario
-jupyter lab part2.ipynb   # heteroskedastic GLS scenario
+python scripts/make_data_figure.py        # multi-fidelity data
+python scripts/make_results_figures.py    # Part I and Part II results
+python scripts/make_part3_figures.py      # Part III
+python scripts/make_kappa_figure.py       # accuracy against kappa
+python scripts/paired_tests.py            # results/paired_tests.csv
 ```
 
-Use `part1.ipynb` for the multi-trajectory weighting scenario and `part2.ipynb` for the heteroskedastic run (Burgers, Hopf, Lorenz, pendulum, isothermal flow, and the base diffusion tutorial).
-
-The repository can also host standalone workflows when the usual part-1/part-2 split is not the right fit. For example, `examples/double_pendulum/forecasting.ipynb` studies a forecasting benchmark with one HF and several LF observations of the same double-pendulum trajectory, comparing `HF`, `LF`, and `MF` weighted weak-SINDy models under either a polynomial or physics-informed library.
-
-## Reproducing the paper results
-
-The Monte Carlo studies are run per case from `examples/<case>/main<part>.py`; `scripts/run_all.sh` runs them in sequence:
+To rerun the Monte Carlo (100 runs per case; runs are seeded by index, so a partial rerun reproduces
+the first rows of each table):
 
 ```bash
-scripts/run_all.sh                 # ODE cases (Lorenz, Hopf, pendulum), Parts I and II
-scripts/run_all.sh --all           # every case, PDEs included (long; see scripts/cluster/run_all.pbs)
-scripts/run_all.sh --runs 10       # fewer Monte Carlo runs, for a quick check
+scripts/run_all.sh --runs 2               # quick check of the ODE cases (overwrites their tables;
+                                          # restore with git checkout examples/)
+scripts/run_all.sh                        # ODE cases in full
+scripts/run_all.sh --all                  # every case; the PDEs need a cluster node
+python examples/double_pendulum/main3.py  # Part III
 ```
 
-Part III (double-pendulum forecasting) is `examples/double_pendulum/main3.py` (cluster job: `scripts/cluster/run_part3.pbs`). The error tables each run writes under `examples/<case>/results/` are committed, so the figures and tests can be regenerated without rerunning the Monte Carlo:
+The full study ran on one cluster node per case (`scripts/cluster/run_all.pbs`, `run_part3.pbs`);
+the job scripts expect a conda environment named `sindy` (set `CONDA_ROOT` if conda is not under
+`~/miniconda3`) and list the memory each case needs.
 
-```bash
-python scripts/make_data_figure.py
-python scripts/make_results_figures.py
-python scripts/make_part3_figures.py
-python scripts/make_kappa_figure.py
-python scripts/paired_tests.py     # results/paired_tests.csv
-```
+## Development
 
-The cluster job scripts expect a conda environment named `sindy`; set `CONDA_ROOT` if conda is not installed under `~/miniconda3`.
-
-## Development Workflow
-
-1. **Automation**: `nox` sessions (`lint`, `tests`, `docs`, etc.) encapsulate repeatable checks. Run `nox -s lint` before pushing.
-2. **Pre-commit**: Install hooks via `pre-commit install` to lint staged files (ruff, black, end-of-file fixes, YAML formatting).
-3. **Coding style**: follow PEP 8/pyproject formatting, keep notebooks in `docs/notebooks` or `examples/*/*.ipynb`, and store figures under `docs/assets/` when they are part of the documentation site.
-4. **Data**: large simulation outputs belong in `examples/**/results/` (git-ignored) or external storage. Only commit configuration + lightweight references.
-
-For additional context on the scientific motivation, see the Markdown documentation under `docs/`.
+`pytest` runs the test suite and `mkdocs serve` previews the documentation; GitHub Actions runs
+the tests and builds and deploys the documentation from `main`. Style settings for ruff and black
+are in `pyproject.toml`.
 
 ## License
 
-Released under the terms in [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).

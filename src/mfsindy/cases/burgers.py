@@ -1,13 +1,18 @@
-# utils.py
-"""
-Utilities for 1D viscous Burgers experiments:
+"""Viscous Burgers benchmark: solver, data generators and the Part I / Part II experiments.
 
-- Finite-difference Burgers solver (periodic BC)
-- Random Gaussian-bump initial conditions
-- Heteroscedastic noise sigma = a s + b |u| (Part II, as in the ODE cases)
-- Weak / weighted-weak libraries (WeakPDELibrary, WeightedWeakPDELibrary)
-- Monte Carlo GLS experiment (heteroscedastic noise)
-- Multi-fidelity data generation and PDE-SINDy models (HF / LF / MF / MF_w)
+u_t + u u_x = nu u_xx on a periodic domain, solved by finite differences
+(``burgers_solver``) from random Gaussian-bump initial conditions, identified in
+the library [1, u, u_x, u_xx, u u_x, u u_xx] (``build_true_burgers_coefficients``).
+
+- Part I (``examples/burgers/main1.py``): one flow per run, observed through one
+  HF (1% noise) and ten LF (25% noise) windows of length 4 on the periodic
+  domain of length 8, at random positions (``observation_windows``); the eight
+  Part I strategies.
+- Part II (``examples/burgers/main2.py``): noise sigma = a s + b |u|
+  (``burgers_noise_variance``), fitted with the four Part II weightings.
+
+``burgers_kappa_by_support`` evaluates the dimensionless PDE validity ratio of
+the weak covariance model at every candidate support.
 """
 
 from __future__ import annotations
@@ -213,32 +218,6 @@ def build_true_burgers_coefficients(nu: float) -> np.ndarray:
     C_true[0, 3] = nu    # u_xx
     C_true[0, 4] = -1.0  # u u_x
     return C_true
-
-
-def _canonicalize_burgers_trajectory(
-    data: np.ndarray,
-    t_grid: np.ndarray,
-    *,
-    variance: np.ndarray | None = None,
-) -> tuple[np.ndarray, np.ndarray | None]:
-    """Return Burgers fields in canonical ``(n_x, n_t, 1)`` order."""
-
-    data = np.asarray(data, dtype=float)
-    t_grid = np.asarray(t_grid, dtype=float)
-    if data.ndim != 3 or data.shape[-1] != 1:
-        raise ValueError("data must have shape (n_x, n_t, 1) or (n_t, n_x, 1).")
-
-    aligned_variance = None if variance is None else np.asarray(variance, dtype=float)
-    if data.shape[1] == t_grid.shape[0]:
-        U = data
-    elif data.shape[0] == t_grid.shape[0]:
-        U = np.swapaxes(data, 0, 1)
-        if aligned_variance is not None:
-            aligned_variance = aligned_variance.T
-    else:
-        raise ValueError("Could not align data with t_grid along the time axis.")
-
-    return U, aligned_variance
 
 
 # ---------------------------------------------------------------------------

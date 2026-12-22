@@ -279,7 +279,6 @@ def run_part1(case, run_idx, draws, rng):
 
 
 def run_part2(case, run_idx, draws, rng):
-    import importlib
     from mfsindy.experiments.intra_trajectory import fit_intra_trajectory_gls_optimizers
     from mfsindy.experiments.selection import select_rungs, support_key, support_variants
     from mfsindy.weighted_weak_pde_library import weak_system

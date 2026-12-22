@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Sequence
 
 import numpy as np
+import pandas as pd
 
 from .base import (
     MonteCarloConfig,
@@ -18,9 +19,9 @@ from .selection import save_selection, select_rungs, support_key, support_varian
 from mfsindy.weighted_weak_pde_library import weak_system
 
 
-#: Part I rungs, in reporting order. PMF and VMF are the baselines required by
-#: review: the weak-SINDy covariance applied blind to fidelity, and per-group
-#: weighting by the marginal weak variances alone. A case config may override
+#: Part I rungs, in reporting order. PMF and VMF are the two simpler weightings
+#: WMF is compared against: the weak-SINDy covariance applied blind to fidelity,
+#: and per-group weighting by the marginal weak variances alone. A case config may override
 #: this by defining a ``methods`` field.
 PART1_METHODS = ("HF", "LF", "MF", "VHF", "VLF", "PMF", "VMF", "MF_w")
 

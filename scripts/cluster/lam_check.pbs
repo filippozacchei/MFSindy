@@ -13,7 +13,7 @@
 # One part of the isothermal flow: STAGES="isothermal_flow1" (Part I) or "isothermal_flow2" (Part II).
 # Finished runs are skipped, so a stopped job can be resubmitted as is.
 
-ROOT=/u/zacchei/WLS-Sindy
+ROOT="${PBS_O_WORKDIR:-$(pwd)}"   # the repository root: run qsub from there
 LOG="$ROOT/scripts/cluster/lam_check_${PBS_JOBID:-local}.log"
 cd "$ROOT" || exit 1
 
