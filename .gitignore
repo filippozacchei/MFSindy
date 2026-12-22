@@ -1,0 +1,91 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+*.mp4
+*.gif
+*.jpg
+*.pdf
+*.png
+*.svg
+*.mov
+*.tex
+*.key
+*.npz
+
+*partial_movie_files*
+*.npy
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+.env/
+venv/
+
+# Tooling caches
+.mypy_cache/
+.pytest_cache/
+.nox/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# Simulation outputs
+data/
+*.job
+*.err
+*.log
+examples/**/Old/
+examples/**/old/
+
+# Generated media (raw renders)
+videos/generated/**
+!videos/generated/.gitkeep
+videos/presentations/** 
+!videos/presentations/.gitkeep
+# Allow specific documentation assets
+!docs/assets/images/method.pdf
+!docs/assets/images/method.png
+
+# Paper build artefacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.spl
+site/
+
+# Archives
+*.zip
+
+# Legacy snapshots
+OLD/
+OLD/**
+
+# Quick-pass snapshots from scripts/cluster/run_all.pbs
+results/quick_*/
+results/eiv_check/
+results/lam_check/
+
+# Editor settings
+.vscode/
+
+# Superseded result tables
+*_old.csv
+*_old.pkl

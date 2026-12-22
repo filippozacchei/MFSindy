@@ -1,0 +1,56 @@
+site_name: MF-SINDy Docs
+site_url: https://filippozacchei.github.io/MFSindy/
+repo_url: https://github.com/filippozacchei/MFSindy/
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: blue
+      accent: pink
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.inlinehilite
+  - pymdownx.arithmatex:
+      generic: true
+
+plugins:
+  - search
+  - mkdocs-jupyter:
+      execute: false
+      allow_errors: false
+      include_source: true
+
+nav:
+  - Overview: index.md
+  - Examples:
+      - Overview: examples.md
+      - Base Part 1: notebooks/base/part1.ipynb
+      - Base Part 2: notebooks/base/part2.ipynb
+      - Burgers Part 1: notebooks/burgers/part1.ipynb
+      - Burgers Part 2: notebooks/burgers/part2.ipynb
+      - Lorenz Part 1: notebooks/lorenz/part1.ipynb
+      - Lorenz Part 2: notebooks/lorenz/part2.ipynb
+      - Hopf Part 1: notebooks/hopf/part1.ipynb
+      - Hopf Part 2: notebooks/hopf/part2.ipynb
+      - Isothermal Flow Part 1: notebooks/isothermal_flow/part1.ipynb
+      - Isothermal Flow Part 2: notebooks/isothermal_flow/part2.ipynb
+      - Pendulum Part 1: notebooks/pendulum/part1.ipynb
+      - Pendulum Part 2: notebooks/pendulum/part2.ipynb
+      - Double Pendulum Forecasting: notebooks/double_pendulum/forecasting.ipynb
+  - Contributing: contributing.md
+  - API Reference: api.md
+  - Methodology: methodology.md
+
+extra_css: []
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
