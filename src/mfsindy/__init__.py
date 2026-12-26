@@ -12,6 +12,6 @@ from . import cases
 from .weighted_weak_pde_library import WeightedWeakPDELibrary
 
 __all__ = [
-    "cases",
     "WeightedWeakPDELibrary",
+    "cases",
 ]

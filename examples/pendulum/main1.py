@@ -15,13 +15,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.pendulum import (
     PendulumMultiTrajectoryGLSConfig,
     pendulum_kappa_by_support,
     pendulum_weak_design,
     run_pendulum_multi_trajectory_gls_experiment,
 )
+from mfsindy.experiments import cli_overrides
 
 warnings.filterwarnings("ignore")
 

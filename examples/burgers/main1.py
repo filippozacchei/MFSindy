@@ -15,13 +15,13 @@ from pathlib import Path
 
 import pandas as pd
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.burgers import (
     BurgersMultiTrajectoryGLSConfig,
     burgers_kappa_by_support,
     burgers_weak_design,
     run_burgers_multi_trajectory_gls_experiment,
 )
+from mfsindy.experiments import cli_overrides
 
 warnings.filterwarnings("ignore")
 

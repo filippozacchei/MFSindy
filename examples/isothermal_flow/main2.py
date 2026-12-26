@@ -15,7 +15,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.isothermal_flow import (
     NSIsothermalIntraTrajectoryGLSConfig,
     _make_ns_gls_artifacts,
@@ -28,14 +27,12 @@ from mfsindy.cases.isothermal_flow import (
     ns_target_variance,
     run_ns_isothermal_intra_trajectory_gls_experiment,
 )
-
+from mfsindy.experiments import REFERENCE_SEED_OFFSET, cli_overrides
 from mfsindy.weighted_weak_pde_library import (
     pde_sensitivity_fields,
     pde_weak_validity_ratio,
     weak_system,
 )
-
-from mfsindy.experiments import REFERENCE_SEED_OFFSET
 
 warnings.filterwarnings("ignore")
 

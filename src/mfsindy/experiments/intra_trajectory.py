@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List
+from typing import Any
 
 import numpy as np
 import pandas as pd
+
 from mfsindy.weighted_weak_pde_library import weak_system
 
 from .base import (
@@ -24,15 +26,15 @@ class IntraTrajectoryGLSData:
 
     data: Any
     t_argument: Any
-    libraries: Dict[str, Any]
+    libraries: dict[str, Any]
     true_coefficients: np.ndarray
 
 
 def fit_intra_trajectory_gls_optimizers(
     cfg: EnsembleConfigMixin,
-    artifacts: IntraTrajectoryGLSData | List[IntraTrajectoryGLSData],
-    methods: List[str],
-) -> Dict[str, Any]:
+    artifacts: IntraTrajectoryGLSData | list[IntraTrajectoryGLSData],
+    methods: list[str],
+) -> dict[str, Any]:
     """Fit each weighting on its weak system and return the fitted optimizers.
 
     The weak system is assembled directly, as in Part I, rather than through
@@ -44,7 +46,7 @@ def fit_intra_trajectory_gls_optimizers(
     """
 
     batch = artifacts if isinstance(artifacts, list) else [artifacts]
-    optimizers: Dict[str, Any] = {}
+    optimizers: dict[str, Any] = {}
     for method in methods:
         systems = []
         for a in batch:
@@ -61,15 +63,15 @@ def fit_intra_trajectory_gls_optimizers(
 def run_intra_trajectory_gls_experiment(
     cfg: MonteCarloConfig,
     *,
-    run_builder: Callable[[int, Any], IntraTrajectoryGLSData | List[IntraTrajectoryGLSData]],
+    run_builder: Callable[[int, Any], IntraTrajectoryGLSData | list[IntraTrajectoryGLSData]],
     progress_desc: str,
-    methods: List[str] | None = None,
+    methods: list[str] | None = None,
     metric1_name: str = "L1",
     metric2_name: str = "L0",
     source_col: str = "method",
     coef_postprocess: Callable[[np.ndarray, str], np.ndarray] | None = None,
-    coefficient_error_kwargs: Callable[[str], Dict[str, Any]] | Dict[str, Any] | None = None,
-) -> tuple[pd.DataFrame, Dict[str, np.ndarray], Dict[str, np.ndarray]]:
+    coefficient_error_kwargs: Callable[[str], dict[str, Any]] | dict[str, Any] | None = None,
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """Shared Monte Carlo loop for part-2 (intra-trajectory GLS) experiments.
 
     As in Part I, each run is fitted at every support of ``cfg.H_grid`` and each
@@ -91,7 +93,7 @@ def run_intra_trajectory_gls_experiment(
         "Variance GLS",
     ]
 
-    def error_kwargs(method: str) -> Dict[str, Any]:
+    def error_kwargs(method: str) -> dict[str, Any]:
         if coefficient_error_kwargs is None:
             return {}
         if callable(coefficient_error_kwargs):

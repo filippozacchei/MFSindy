@@ -5,7 +5,7 @@ from pathlib import Path
 import nox
 
 PYTHON_VERSIONS = ["3.10", "3.11"]
-ENFORCED_PATHS = ["src", "examples", "docs", "noxfile.py"]
+ENFORCED_PATHS = ["src", "examples", "scripts", "tests", "docs", "noxfile.py"]
 
 nox.options.sessions = ("lint", "tests")
 
@@ -17,14 +17,9 @@ def _install_dev(session: nox.Session) -> None:
 
 @nox.session(python=PYTHON_VERSIONS, reuse_venv=True)
 def lint(session: nox.Session) -> None:
-    """Run ruff (lint) and black (format check)."""
+    """Run ruff."""
     _install_dev(session)
     session.run("ruff", "check", *ENFORCED_PATHS)
-    session.run(
-        "black",
-        "--check",
-        *ENFORCED_PATHS,
-    )
 
 
 @nox.session(python="3.10", reuse_venv=True)

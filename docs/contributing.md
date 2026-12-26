@@ -13,9 +13,11 @@ pip install -e ".[dev]"
 pytest                  # the test suite (tests/), about 15 s
 nox -s tests            # the same in a clean environment
 mkdocs build --strict   # the documentation site
+ruff check .            # lint; settings in pyproject.toml
 ```
 
-Style settings for ruff and black are in `pyproject.toml`.
+`pre-commit install` runs ruff and basic file checks on each commit. Notebook outputs are kept:
+the documentation renders the notebooks as saved.
 
 GitHub Actions runs the tests on every push and pull request (`.github/workflows/tests.yml`) and
 builds the documentation (`docs.yml`); `mkdocs-deploy.yml` publishes it from `main`.

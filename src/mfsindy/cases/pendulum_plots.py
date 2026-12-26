@@ -3,8 +3,8 @@
 Plotting helpers for the pendulum notebooks (data and noise previews).
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
 # Consistent colour scheme for Lorenz MF plots
 COLORS_MODELS = {

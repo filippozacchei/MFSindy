@@ -17,20 +17,19 @@ covariance model at every candidate support.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Dict, Sequence
 
 import numpy as np
 import pandas as pd
-
 import pysindy as ps
 
 from mfsindy.experiments import (
-    build_ode_run_artifacts,
     EnsembleConfigMixin,
     IntraTrajectoryGLSData,
     MonteCarloConfig,
     MultiTrajectoryGLSData,
+    build_ode_run_artifacts,
     fit_multi_trajectory_weak_gls_models,
     run_intra_trajectory_gls_experiment,
     run_multi_trajectory_gls_experiment,
@@ -365,7 +364,7 @@ def _pendulum_fit_multi_trajectory_weak_gls_models(
     noise_hf_abs: float,
     noise_lf_abs: float,
     methods: Sequence[str] | None = None,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     del t_argument
 
     def weak_library_builder(
@@ -434,8 +433,8 @@ def run_pendulum_multi_trajectory_gls_experiment(
     cfg: PendulumMultiTrajectoryGLSConfig,
 ) -> tuple[
     pd.DataFrame,
-    Dict[str, np.ndarray],
-    Dict[str, np.ndarray],
+    dict[str, np.ndarray],
+    dict[str, np.ndarray],
     float,
     float,
     float,
@@ -559,7 +558,7 @@ def _build_pendulum_gls_artifacts(
 
 def run_pendulum_intra_trajectory_gls_experiment(
     cfg: PendulumIntraTrajectoryGLSConfig,
-) -> tuple[pd.DataFrame, Dict[str, np.ndarray], Dict[str, np.ndarray]]:
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """
     Full heteroscedastic pendulum GLS experiment.
     """

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Dict, Iterable, Mapping
+import os
+from collections.abc import Iterable, Mapping
 
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
-import os
 
 __all__ = [
     "DISPLAY",
@@ -30,7 +30,7 @@ def bubble_hist(
     shared_bins: bool = False,
     log_x: bool = False,
     models_order: list[str] | tuple[str, ...] | None = None,
-    colors: Dict[str, str] | None = None,
+    colors: dict[str, str] | None = None,
     labels: Iterable[str] | None = None,
     xlim: tuple[float, float] | None = None,
     figsize: tuple[float, float] | None = None,

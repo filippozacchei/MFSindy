@@ -31,9 +31,10 @@ spread rule within 1.3x of each rung's best support.
 from __future__ import annotations
 
 import pickle
+from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Callable, Dict, Mapping
+from typing import Any
 
 import numpy as np
 from pysindy.optimizers import BaseOptimizer
@@ -230,7 +231,7 @@ class BICEnsembleSTLSQ(BaseOptimizer):
         return float(np.median(relative[self._spread_terms]))
 
 
-def select_support(fits_by_support: Mapping[Any, Mapping[str, Any]]) -> Dict[str, Any]:
+def select_support(fits_by_support: Mapping[Any, Mapping[str, Any]]) -> dict[str, Any]:
     """Per rung, the admissible support whose unthresholded bags have the smallest spread.
 
     ``fits_by_support`` maps each candidate support, as :func:`support_key`, to
@@ -249,7 +250,7 @@ def select_support(fits_by_support: Mapping[Any, Mapping[str, Any]]) -> Dict[str
     return chosen
 
 
-def selection_record(optimizer: BICEnsembleSTLSQ) -> Dict[str, Any]:
+def selection_record(optimizer: BICEnsembleSTLSQ) -> dict[str, Any]:
     """What a fitted optimizer chose, for plotting: the path and the spread."""
 
     return {"spread": optimizer.spread_, **{k: np.asarray(v) for k, v in optimizer.selection_.items()}}
@@ -276,7 +277,7 @@ def support_variants(cfg) -> list:
 def select_rungs(
     fits_by_support: Mapping[Any, Mapping[str, BICEnsembleSTLSQ]],
     postprocess: Callable[[np.ndarray, str], np.ndarray] | None = None,
-) -> tuple[Dict[str, np.ndarray], Dict[str, Dict[str, Any]]]:
+) -> tuple[dict[str, np.ndarray], dict[str, dict[str, Any]]]:
     """Each rung's coefficients at its chosen support, and a record of the choice.
 
     The record keeps, per rung, the chosen support, the threshold path and spread
@@ -324,7 +325,7 @@ def save_selection(cfg, run_idx: int, true_coefficients: np.ndarray, trace,
         pickle.dump(record, fh)
 
 
-def load_selection(cfg) -> Dict[str, Any]:
+def load_selection(cfg) -> dict[str, Any]:
     """The selection record ``save_selection`` wrote for ``cfg``'s Monte Carlo."""
 
     with open(selection_path(cfg), "rb") as fh:

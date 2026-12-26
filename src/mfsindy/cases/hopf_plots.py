@@ -3,8 +3,8 @@
 Plotting helpers for the Hopf notebooks (data and noise previews).
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
 COLORS_MODELS = {
     "HF":   "tab:blue",
@@ -103,7 +103,7 @@ def plot_trajectories_additive_noise(x_true, cfg):
         color=COLORS_MODELS["HF_2"],)
 
     ax.scatter(x_noisy[:, 0], x_noisy[:, 1],
-            s=3, color=COLORS_MODELS["LF_2"], 
+            s=3, color=COLORS_MODELS["LF_2"],
             alpha=0.4, label="noisy")
 
 

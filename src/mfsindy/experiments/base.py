@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import os
 import warnings
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -18,7 +19,7 @@ from .selection import BICEnsembleSTLSQ
 REFERENCE_SEED_OFFSET = 900_000
 
 
-def cli_overrides(argv: Sequence[str] | None = None) -> Dict[str, Any]:
+def cli_overrides(argv: Sequence[str] | None = None) -> dict[str, Any]:
     """Config overrides from a main script's command line: ``--runs N`` sets
     n_runs, ``--jobs N`` n_jobs. Runs are seeded by index, so the number of
     workers does not change the results."""
@@ -78,7 +79,7 @@ def _run_one(single_run_fn: Callable, run_idx: int, warning_filters: list):
 
 def run_monte_carlo_experiment(
     n_runs: int,
-    methods: List[str],
+    methods: list[str],
     single_run_fn: Callable[[int], Any],
     *,
     results_dir: str,
@@ -88,8 +89,8 @@ def run_monte_carlo_experiment(
     source_col: str,
     progress_desc: str,
     n_jobs: int = 1,
-    collect: Callable[[List[Any]], None] | None = None,
-) -> tuple[pd.DataFrame, Dict[str, np.ndarray], Dict[str, np.ndarray]]:
+    collect: Callable[[list[Any]], None] | None = None,
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """Aggregate per-method metrics over Monte Carlo runs and persist to CSV.
 
     ``single_run_fn(k)`` returns the run's ``{method: (metric1, metric2)}``, or a
@@ -99,9 +100,9 @@ def run_monte_carlo_experiment(
     own randomness, so the result does not depend on which worker ran it.
     """
 
-    metric1_errors: Dict[str, List[float]] = {m: [] for m in methods}
-    metric2_errors: Dict[str, List[float]] = {m: [] for m in methods}
-    extras: List[Any] = []
+    metric1_errors: dict[str, list[float]] = {m: [] for m in methods}
+    metric2_errors: dict[str, list[float]] = {m: [] for m in methods}
+    extras: list[Any] = []
 
     disable_progress = os.environ.get("MFSINDY_DOCS_BUILD") == "1"
     if n_jobs == 1:
@@ -141,7 +142,7 @@ def run_monte_carlo_experiment(
 
 
 def paired_comparison(
-    errors: Dict[str, np.ndarray], reference: str, others: List[str] | None = None
+    errors: dict[str, np.ndarray], reference: str, others: list[str] | None = None
 ) -> pd.DataFrame:
     """Run-by-run comparison of ``reference`` against every other model.
 
@@ -185,7 +186,7 @@ class EnsembleConfigMixin:
 
     n_ensemble_models: int = 100
     n_thresholds: int = 20
-    H_grid: Optional[Sequence[Any]] = None
+    H_grid: Sequence[Any] | None = None
     #: How many test functions cover each point on average. K follows from it and
     #: the support (K = coverage * volume / support volume; extent / H for ODEs at
     #: the default), so a wider support gets proportionally fewer test functions.
@@ -199,9 +200,9 @@ class EnsembleConfigMixin:
 
 
 __all__ = [
+    "EnsembleConfigMixin",
+    "MonteCarloConfig",
     "coefficient_errors",
     "paired_comparison",
     "run_monte_carlo_experiment",
-    "MonteCarloConfig",
-    "EnsembleConfigMixin",
 ]

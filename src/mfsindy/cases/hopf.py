@@ -19,20 +19,20 @@ covariance model at every candidate support.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Dict, Sequence
 
 import numpy as np
 import pandas as pd
-
 import pysindy as ps
+from scipy.integrate import solve_ivp  # at top of file if not already imported
 
 from mfsindy.experiments import (
-    build_ode_run_artifacts,
     EnsembleConfigMixin,
     IntraTrajectoryGLSData,
     MonteCarloConfig,
     MultiTrajectoryGLSData,
+    build_ode_run_artifacts,
     fit_multi_trajectory_weak_gls_models,
     run_intra_trajectory_gls_experiment,
     run_multi_trajectory_gls_experiment,
@@ -43,8 +43,6 @@ from mfsindy.weighted_weak_pde_library import (
     weak_design_report,
     weak_validity_ratio,
 )
-
-from scipy.integrate import solve_ivp  # at top of file if not already imported
 
 HOPF_STATE_NAMES = ("x", "y")
 
@@ -335,7 +333,7 @@ def _hopf_fit_multi_trajectory_weak_gls_models(
     noise_hf_abs: float,
     noise_lf_abs: float,
     methods: Sequence[str] | None = None,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     del t_argument
 
     def weak_library_builder(
@@ -408,8 +406,8 @@ def run_hopf_multi_trajectory_gls_experiment(
     cfg: HopfMultiTrajectoryGLSConfig,
 ) -> tuple[
     pd.DataFrame,
-    Dict[str, np.ndarray],
-    Dict[str, np.ndarray],
+    dict[str, np.ndarray],
+    dict[str, np.ndarray],
     float,
     float,
     float,
@@ -476,7 +474,7 @@ class HopfIntraTrajectoryGLSConfig(MonteCarloConfig, EnsembleConfigMixin):
 
     # output
     results_filename: str = "hopf_weighted_errors.csv"
-    
+
 def hopf_noise_variance(U_clean: np.ndarray, cfg) -> np.ndarray:
     """Pointwise noise variance per state component, shape (n_samples, n_states).
 
@@ -534,7 +532,7 @@ def _build_hopf_gls_artifacts(
 
 def run_hopf_intra_trajectory_gls_experiment(
     cfg: HopfIntraTrajectoryGLSConfig,
-) -> tuple[pd.DataFrame, Dict[str, np.ndarray], Dict[str, np.ndarray]]:
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """
     Full heteroscedastic Hopf GLS experiment.
     """

@@ -17,12 +17,11 @@ the weak covariance model at every candidate support.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Dict, Sequence
 
 import numpy as np
 import pandas as pd
-
 import pysindy as ps
 
 from mfsindy.experiments import (
@@ -43,11 +42,11 @@ from mfsindy.weighted_weak_pde_library import (
     weak_design_report,
 )
 
-
 # ---------------------------------------------------------------------------
 # Configuration dataclasses
 # ---------------------------------------------------------------------------
 from ..experiments.artifacts import build_pde_intra_trajectory_artifacts
+
 
 @dataclass
 class BurgersConfig(MonteCarloConfig, EnsembleConfigMixin):
@@ -329,7 +328,7 @@ def _make_burgers_gls_artifacts(
 
 def run_burgers_experiment(
     cfg: BurgersConfig,
-) -> tuple[pd.DataFrame, Dict[str, np.ndarray], Dict[str, np.ndarray]]:
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """
     Full heteroscedastic GLS experiment.
     """
@@ -518,7 +517,7 @@ def _burgers_fit_multi_trajectory_weak_gls_models(
     noise_hf_abs: float,
     noise_lf_abs: float,
     methods: Sequence[str] | None = None,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     del t_argument
 
     def weak_library_builder(
@@ -596,8 +595,8 @@ def run_burgers_multi_trajectory_gls_experiment(
     cfg: BurgersMultiTrajectoryGLSConfig,
 ) -> tuple[
     pd.DataFrame,
-    Dict[str, np.ndarray],
-    Dict[str, np.ndarray],
+    dict[str, np.ndarray],
+    dict[str, np.ndarray],
     float,
     float,
     float,

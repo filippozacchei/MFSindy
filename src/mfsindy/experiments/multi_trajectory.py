@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import zlib
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
+
+from mfsindy.weighted_weak_pde_library import weak_system
 
 from .base import (
     MonteCarloConfig,
@@ -16,8 +19,6 @@ from .base import (
     run_monte_carlo_experiment,
 )
 from .selection import save_selection, select_rungs, support_key, support_variants
-from mfsindy.weighted_weak_pde_library import weak_system
-
 
 #: Part I rungs, in reporting order. PMF and VMF are the two simpler weightings
 #: WMF is compared against: the weak-SINDy covariance applied blind to fidelity,
@@ -30,7 +31,7 @@ PART1_METHODS = ("HF", "LF", "MF", "VHF", "VLF", "PMF", "VMF", "MF_w")
 #: noise level, full weak covariance), ``pooled`` (unit variance, so only the
 #: test-function correlations survive) and ``diag`` (the fidelity's noise level
 #: with the marginal weak variances only).
-RUNG_BLOCKS: Dict[str, tuple[tuple[str, str], ...]] = {
+RUNG_BLOCKS: dict[str, tuple[tuple[str, str], ...]] = {
     "HF": (("hf", "plain"),),
     "LF": (("lf", "plain"),),
     "MF": (("hf", "plain"), ("lf", "plain")),
@@ -67,11 +68,11 @@ FULL_COVARIANCE_RUNGS: frozenset[str] = frozenset(
 
 
 def assemble_weak_rungs(
-    group_builder: Callable[[str, str], tuple[List[np.ndarray], List[np.ndarray]]],
-    fit_stacked: Callable[[List[np.ndarray], List[np.ndarray]], np.ndarray],
+    group_builder: Callable[[str, str], tuple[list[np.ndarray], list[np.ndarray]]],
+    fit_stacked: Callable[[list[np.ndarray], list[np.ndarray]], np.ndarray],
     methods: Sequence[str] | None = None,
     seed: int | None = None,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     """Build and fit only the rungs in ``methods``, sharing blocks between them.
 
     ``group_builder(fidelity, weighting)`` returns the weak (theta, rhs) blocks
@@ -95,17 +96,17 @@ def assemble_weak_rungs(
             f"No block recipe for {unknown}; known rungs are {sorted(RUNG_BLOCKS)}."
         )
 
-    cache: Dict[tuple[str, str], tuple[List[np.ndarray], List[np.ndarray]]] = {}
+    cache: dict[tuple[str, str], tuple[list[np.ndarray], list[np.ndarray]]] = {}
 
     def group(key: tuple[str, str]):
         if key not in cache:
             cache[key] = group_builder(*key)
         return cache[key]
 
-    coefficients: Dict[str, np.ndarray] = {}
+    coefficients: dict[str, np.ndarray] = {}
     for rung in wanted:
-        theta_blocks: List[np.ndarray] = []
-        rhs_blocks: List[np.ndarray] = []
+        theta_blocks: list[np.ndarray] = []
+        rhs_blocks: list[np.ndarray] = []
         for key in RUNG_BLOCKS[rung]:
             theta, rhs = group(key)
             theta_blocks = theta_blocks + list(theta)
@@ -120,10 +121,10 @@ def assemble_weak_rungs(
 class MultiTrajectoryGLSData:
     """Inputs required for a single multi-trajectory GLS run."""
 
-    hf: List[np.ndarray]
-    lf: List[np.ndarray]
+    hf: list[np.ndarray]
+    lf: list[np.ndarray]
     t_argument: Any
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 def _variance_signature(variance_field: np.ndarray | None):
@@ -152,7 +153,7 @@ def fit_multi_trajectory_weak_gls_models(
     noise_hf_abs: float,
     noise_lf_abs: float,
     methods: Sequence[str] | None = None,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Fit the requested rungs directly in weak space by stacking per-trajectory blocks.
 
     Returns the fitted optimizer per rung, so the caller can read what the
@@ -173,7 +174,7 @@ def fit_multi_trajectory_weak_gls_models(
     reseeding, quietly changing the test functions mid-group.
     """
 
-    libraries: Dict[Any, Any] = {}
+    libraries: dict[Any, Any] = {}
 
     def library_for(variance_field: np.ndarray | None, whitener_mode: str, sample: np.ndarray):
         signature = _variance_signature(variance_field)
@@ -240,13 +241,13 @@ def run_multi_trajectory_gls_experiment(
     dataset_builder: Callable[[int, Any, float, float], MultiTrajectoryGLSData],
     true_coefficients: Callable[[MultiTrajectoryGLSData, Any], np.ndarray],
     optimizer_factory: Callable[[], Any],
-    fit_models_fn: Callable[..., Dict[str, Any]],
+    fit_models_fn: Callable[..., dict[str, Any]],
     coef_postprocess: Callable[[np.ndarray], np.ndarray] | None = None,
     metric1_name: str = "MAE",
     metric2_name: str = "L0",
     progress_desc: str = "Multi-trajectory GLS",
     source_col: str = "model",
-) -> tuple[pd.DataFrame, Dict[str, np.ndarray], Dict[str, np.ndarray], float, float, float]:
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray], float, float, float]:
     """Shared Monte Carlo loop for part-1 (multi-trajectory) experiments.
 
     Each run is fitted at every support of ``cfg.H_grid``; each rung keeps the
@@ -317,10 +318,10 @@ def run_multi_trajectory_gls_experiment(
 
 
 __all__ = [
-    "MultiTrajectoryGLSData",
+    "FULL_COVARIANCE_RUNGS",
     "RUNG_BLOCKS",
     "WHITENING_RUNGS",
-    "FULL_COVARIANCE_RUNGS",
+    "MultiTrajectoryGLSData",
     "assemble_weak_rungs",
     "fit_multi_trajectory_weak_gls_models",
     "run_multi_trajectory_gls_experiment",

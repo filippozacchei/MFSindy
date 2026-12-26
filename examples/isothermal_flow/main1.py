@@ -16,7 +16,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.isothermal_flow import (
     NSIsothermalMultiTrajectoryGLSConfig,
     build_true_ns_isothermal_coefficients,
@@ -26,6 +25,7 @@ from mfsindy.cases.isothermal_flow import (
     ns_isothermal_weak_design,
     run_ns_isothermal_multi_trajectory_gls_experiment,
 )
+from mfsindy.experiments import cli_overrides
 
 warnings.filterwarnings("ignore")
 

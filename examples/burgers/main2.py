@@ -15,7 +15,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.burgers import (
     BurgersConfig,
     _make_burgers_gls_artifacts,
@@ -23,15 +22,14 @@ from mfsindy.cases.burgers import (
     burgers_run_trajectories,
     run_burgers_experiment,
 )
-
-from mfsindy.weighted_weak_pde_library import (
-    pde_sensitivity_fields,
-    pde_weak_validity_ratio,
-)
-
 from mfsindy.experiments import (
     REFERENCE_SEED_OFFSET,
     build_pde_intra_trajectory_artifacts,
+    cli_overrides,
+)
+from mfsindy.weighted_weak_pde_library import (
+    pde_sensitivity_fields,
+    pde_weak_validity_ratio,
 )
 
 warnings.filterwarnings("ignore")

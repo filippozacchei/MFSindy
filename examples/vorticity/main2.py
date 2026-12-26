@@ -12,7 +12,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mfsindy.experiments import REFERENCE_SEED_OFFSET, cli_overrides
 from mfsindy.cases.vorticity_flow import (
     VorticityIntraTrajectoryGLSConfig,
     build_true_vorticity_coefficients,
@@ -23,6 +22,7 @@ from mfsindy.cases.vorticity_flow import (
     vorticity_monomial_fields,
     vorticity_run_trajectories,
 )
+from mfsindy.experiments import REFERENCE_SEED_OFFSET, cli_overrides
 from mfsindy.weighted_weak_pde_library import pde_sensitivity_fields, pde_weak_validity_ratio
 
 warnings.filterwarnings("ignore")

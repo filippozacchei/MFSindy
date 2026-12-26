@@ -14,8 +14,8 @@ import pytest
 from mfsindy.cases.lorenz import (
     LorenzMultiTrajectoryGLSConfig,
     _lorenz_batch,
-    _lorenz_make_weak_library,
     _lorenz_jacobian_norm,
+    _lorenz_make_weak_library,
     _lorenz_reference_state_std,
 )
 from mfsindy.weighted_weak_pde_library import (

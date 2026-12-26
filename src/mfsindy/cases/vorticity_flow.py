@@ -28,15 +28,15 @@ Part 2: heteroscedastic GLS (No weighting / Ones GLS / Variance diag / Variance 
 from __future__ import annotations
 
 import functools
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Any, Dict, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.integrate import solve_ivp
-
 import pysindy as ps
 from pysindy.utils import AxesArray
+from scipy.integrate import solve_ivp
 
 from mfsindy.cases.isothermal_flow import (
     _fit_stacked_weak_system,
@@ -62,7 +62,6 @@ from mfsindy.weighted_weak_pde_library import (
     pde_sensitivity_fields,
     pde_weak_validity_ratio,
 )
-
 
 # ---------------------------------------------------------------------------
 # Flow: vorticity-streamfunction, Fourier pseudo-spectral
@@ -248,7 +247,7 @@ def _build_function_library():
 
 #: The vorticity equation in conservative form, against the library's feature
 #: names (a monomial with pysindy's derivative suffix, axis 1 being x and 2 y).
-_VORT_TRUE_TERMS: Dict[str, str] = {"w*u_1": "-1", "w*v_2": "-1", "w_11": "nu", "w_22": "nu"}
+_VORT_TRUE_TERMS: dict[str, str] = {"w*u_1": "-1", "w*v_2": "-1", "w_11": "nu", "w_22": "nu"}
 
 
 def build_true_vorticity_coefficients(feature_names: Sequence[str], *, nu: float) -> np.ndarray:
@@ -368,7 +367,7 @@ def _dataset_batch(run_idx: int, cfg: VorticityMultiTrajectoryGLSConfig, noise_h
 
 def _fit_multi_trajectory_models(batch: MultiTrajectoryGLSData, cfg, optimizer_factory, *, t_argument,
                                  noise_hf_abs: float, noise_lf_abs: float,
-                                 methods: Sequence[str] | None = None) -> Dict[str, np.ndarray]:
+                                 methods: Sequence[str] | None = None) -> dict[str, np.ndarray]:
     """As for the isothermal flow: one library per group and weighting, the
     variance one scalar per fidelity group."""
 
@@ -377,7 +376,7 @@ def _fit_multi_trajectory_models(batch: MultiTrajectoryGLSData, cfg, optimizer_f
     weak_seed = int(batch.metadata["weak_seed"])
     shape = tuple(grid.shape[:-1])
     variances = {"hf": np.full(shape, noise_hf_abs**2), "lf": np.full(shape, noise_lf_abs**2)}
-    libraries: Dict[Any, Any] = {}
+    libraries: dict[Any, Any] = {}
 
     def library_for(variance_field, whitener_mode, sample):
         signature = _variance_signature(variance_field)

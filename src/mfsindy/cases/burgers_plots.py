@@ -3,8 +3,8 @@
 Plotting helpers for the Burgers notebooks (data and noise previews).
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 import seaborn as sns
 
 # Consistent colour scheme for Lorenz MF plots
@@ -74,7 +74,7 @@ def plot_multifidelity_trajectories(X_hf, X_lf, X_ref, x, t):
 
     k_ref = 0
     for j in range(4):
-        ttt = u_ref[j][:, :, 0] 
+        ttt = u_ref[j][:, :, 0]
         ax.plot(
             x,
             np.full_like(x, t[k_ref]),

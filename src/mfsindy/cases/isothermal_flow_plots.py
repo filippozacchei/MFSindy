@@ -3,8 +3,8 @@
 Plotting helpers for the isothermal-flow notebooks (data and noise previews).
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
 # Consistent colour scheme for Lorenz MF plots
 COLORS_MODELS = {
@@ -128,6 +128,7 @@ def plot_observation_windows(flow, L, windows, *, n_hf: int = 0, component: int 
     (white); a window that wraps round the period is drawn in pieces.
     """
     import os
+
     from matplotlib.patches import Rectangle
 
     U = np.asarray(flow)

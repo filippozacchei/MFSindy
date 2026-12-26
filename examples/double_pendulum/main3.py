@@ -18,11 +18,11 @@ import argparse
 import warnings
 from pathlib import Path
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.double_pendulum_forecasting import (
     DoublePendulumForecastConfig,
     run_double_pendulum_forecast_experiment,
 )
+from mfsindy.experiments import cli_overrides
 
 warnings.filterwarnings("ignore")
 

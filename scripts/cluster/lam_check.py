@@ -37,7 +37,15 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from eiv_check import CASE_API, CASES, _Recorder, _orientation, _per_equation, capture_driver, load_main  # noqa: E402
+from eiv_check import (  # noqa: E402
+    CASE_API,
+    CASES,
+    _orientation,
+    _per_equation,
+    _Recorder,
+    capture_driver,
+    load_main,
+)
 
 OUT = Path(os.environ.get("LAM_OUT", ROOT / "results" / "lam_check"))
 #: Only these rungs (comma-separated), for a quick partial look; all by default.
@@ -215,7 +223,7 @@ def run_part2(case, run_idx, draws, rng):
                 sd.append(np.sqrt(v[..., None] if v.ndim == a.data.ndim - 1 else v))
 
             def system(m, deltas):
-                blocks = [weak_system(a.libraries[m], a.data + dd) for a, dd in zip(artifacts, deltas)]
+                blocks = [weak_system(a.libraries[m], a.data + dd) for a, dd in zip(artifacts, deltas)]  # noqa: B023 (called within this iteration)
                 return (np.concatenate([b[0] for b in blocks], axis=-2),
                         np.concatenate([b[1] for b in blocks], axis=0))
 
@@ -237,7 +245,6 @@ def run_part2(case, run_idx, draws, rng):
             for m in groups[H]:
                 head, true_raw = heads[m]
                 rows.append({**head, **acc[m].row(true_raw)})
-            del artifacts
     finally:
         setattr(module, draw_name, draw)
     return rows

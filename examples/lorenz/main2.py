@@ -15,21 +15,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.lorenz import (
-    lorenz_run_trajectories,
-    _lorenz_jacobian_norm,
     LorenzIntraTrajectoryGLSConfig,
+    _lorenz_jacobian_norm,
     _make_lorenz_gls_artifacts,
+    lorenz_run_trajectories,
     run_lorenz_intra_trajectory_gls_experiment,
 )
-
-from mfsindy.weighted_weak_pde_library import weak_system, weak_validity_ratio
-
 from mfsindy.experiments import (
     REFERENCE_SEED_OFFSET,
     build_polynomial_intra_trajectory_artifacts,
+    cli_overrides,
 )
+from mfsindy.weighted_weak_pde_library import weak_system, weak_validity_ratio
 
 warnings.filterwarnings("ignore")
 

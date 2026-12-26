@@ -19,17 +19,16 @@ from __future__ import annotations
 
 import functools
 import itertools
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
-from typing import Any, Dict, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.integrate import solve_ivp
-
 import pysindy as ps
 from pysindy.utils import AxesArray
+from scipy.integrate import solve_ivp
 
-from mfsindy.experiments.multi_trajectory import _variance_signature
 from mfsindy.experiments import (
     EnsembleConfigMixin,
     IntraTrajectoryGLSData,
@@ -43,6 +42,7 @@ from mfsindy.experiments import (
 from mfsindy.experiments.artifacts import (
     pde_coverage_test_function_count,
 )
+from mfsindy.experiments.multi_trajectory import _variance_signature
 from mfsindy.weighted_weak_pde_library import (
     DedupedWeakPDELibrary,
     WeightedWeakPDELibrary,
@@ -51,7 +51,6 @@ from mfsindy.weighted_weak_pde_library import (
     pde_weak_validity_ratio,
     weak_design_report,
 )
-
 
 # ---------------------------------------------------------------------------
 # Core PDE: isothermal compressible Navier–Stokes
@@ -393,13 +392,13 @@ def _build_custom_library():
     return ps.PolynomialLibrary(degree=1, include_bias=False)
 
 
-def _ns_multi_h_xt(cfg: "NSIsothermalMultiTrajectoryGLSConfig") -> list[float]:
+def _ns_multi_h_xt(cfg: NSIsothermalMultiTrajectoryGLSConfig) -> list[float]:
     if cfg.H_xt is not None:
         return list(cfg.H_xt)
     return [cfg.L / 10.0, cfg.L / 10.0, cfg.T / 10.0]
 
 
-def _ns_intra_h_xt(cfg: "NSIsothermalIntraTrajectoryGLSConfig") -> list[float]:
+def _ns_intra_h_xt(cfg: NSIsothermalIntraTrajectoryGLSConfig) -> list[float]:
     if cfg.H_xt is not None:
         return list(cfg.H_xt)
     return [cfg.L / 10.0, cfg.L / 10.0, cfg.T / 40.0]
@@ -589,7 +588,7 @@ def _ns_fit_multi_trajectory_weak_gls_models(
     noise_hf_abs: float,
     noise_lf_abs: float,
     methods: Sequence[str] | None = None,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     del t_argument
 
     grid = batch.metadata["grid"]
@@ -607,7 +606,7 @@ def _ns_fit_multi_trajectory_weak_gls_models(
     # the transform depends on the data. Rebuilding per trajectory repeated that
     # work 11 times over for a 10-LF group, and the tuner sweeps the grid 135
     # times, which is where the isothermal case spent its hours.
-    libraries: Dict[Any, Any] = {}
+    libraries: dict[Any, Any] = {}
 
     def library_for(variance_field: np.ndarray | None, whitener_mode: str, sample):
         signature = _variance_signature(variance_field)
@@ -720,8 +719,8 @@ def run_ns_isothermal_multi_trajectory_gls_experiment(
     cfg: NSIsothermalMultiTrajectoryGLSConfig,
 ) -> tuple[
     pd.DataFrame,
-    Dict[str, np.ndarray],
-    Dict[str, np.ndarray],
+    dict[str, np.ndarray],
+    dict[str, np.ndarray],
     float,
     float,
     float,
@@ -738,7 +737,7 @@ def run_ns_isothermal_multi_trajectory_gls_experiment(
     noise_hf_abs : absolute HF noise level
     noise_lf_abs : absolute LF noise level
     """
-    
+
     # The clean reference flow sets state_std and the grid -- nothing more is
     # needed from it. It used to come from a weak-SINDy fit of this same flow,
     # which ran the whole fit only for the coefficients to be discarded.
@@ -800,7 +799,7 @@ def run_ns_isothermal_multi_trajectory_gls_experiment(
 #: section), against the weak library's feature names: a monomial name with
 #: pysindy's derivative suffix, axis 1 being x and axis 2 y, so ``rho*u*u_1`` is
 #: ``(rho u u)_x``. Twelve terms, every coefficient +-1 scaled by RT or mu.
-_NS_TRUE_TERMS: Dict[int, Dict[str, str]] = {
+_NS_TRUE_TERMS: dict[int, dict[str, str]] = {
     0: {"rho*u*u_1": "-1", "rho*u*v_2": "-1", "rho_1": "-RT", "u_11": "mu", "u_22": "mu"},
     1: {"rho*u*v_1": "-1", "rho*v*v_2": "-1", "rho_2": "-RT", "v_11": "mu", "v_22": "mu"},
     2: {"rho*u_1": "-1", "rho*v_2": "-1"},
@@ -1080,7 +1079,7 @@ def _make_ns_gls_artifacts(
 
 def run_ns_isothermal_intra_trajectory_gls_experiment(
     cfg: NSIsothermalIntraTrajectoryGLSConfig,
-) -> tuple[pd.DataFrame, Dict[str, np.ndarray], Dict[str, np.ndarray]]:
+) -> tuple[pd.DataFrame, dict[str, np.ndarray], dict[str, np.ndarray]]:
     """
     Full heteroscedastic NS GLS experiment (Part 2).
     """

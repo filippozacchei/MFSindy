@@ -3,8 +3,8 @@
 Plotting helpers for the Lorenz notebooks (data and noise previews).
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
 COLORS_MODELS = {
     "HF":   "tab:blue",
@@ -96,7 +96,7 @@ def plot_trajectories_additive_noise(x_true, cfg):
         color=COLORS_MODELS["LF_2"],
         alpha=0.4
     )
-        
+
     ax.plot(
         x_true[:, 0],
         x_true[:, 1],
@@ -138,4 +138,3 @@ def plot_residuals(x_true, x_noisy):
 
     plt.tight_layout()
     plt.show()
-    

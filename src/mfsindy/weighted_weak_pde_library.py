@@ -23,8 +23,7 @@ is generalised least squares in weak space.
 """
 
 import warnings
-
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 from pysindy.feature_library.weak_pde_library import WeakPDELibrary
@@ -93,7 +92,7 @@ class DedupedWeakPDELibrary(WeakPDELibrary):
         self.n_duplicate_domains_ = (
             drop_duplicate_domains(self) if self.deduplicate else 0
         )
-        
+
 def weak_validity_ratio(library, jacobian_norm, sigma=None) -> np.ndarray:
     """kappa per test function: how much of the residual the covariance ignores.
 

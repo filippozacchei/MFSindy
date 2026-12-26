@@ -202,7 +202,7 @@ def _rows(case, part, run_idx, H, fits, moments, post, true, err_kwargs):
     rows = []
     for rung, opt in fits.items():
         coef = np.asarray(opt.coef_, dtype=float)
-        transposed = _orientation(lambda c: post(c, rung), coef)
+        transposed = _orientation(lambda c: post(c, rung), coef)  # noqa: B023 (called within this iteration)
         true_eq = true.T if transposed else true
         L1, L0 = coefficient_errors(post(coef, rung), true, **err_kwargs(rung))
         m = moments[rung]
@@ -229,8 +229,8 @@ def _mark_selected(rows, trace):
 
 
 def run_part1(case, run_idx, draws, rng):
-    from mfsindy.experiments.selection import select_rungs, support_key, support_variants
     from mfsindy.experiments.multi_trajectory import PART1_METHODS
+    from mfsindy.experiments.selection import select_rungs, support_key, support_variants
     main = load_main(case, 1)
     cfg = main.make_config()
     if SMOKE:   # the largest support only, to exercise the code path
@@ -327,7 +327,7 @@ def run_part2(case, run_idx, draws, rng):
             def systems(sign, deltas):
                 out = {}
                 for m in methods:
-                    blocks = [weak_system(a.libraries[m], a.data + sign * d) for a, d in zip(artifacts, deltas)]
+                    blocks = [weak_system(a.libraries[m], a.data + sign * d) for a, d in zip(artifacts, deltas)]  # noqa: B023 (called within this iteration)
                     out[m] = (np.concatenate([b[0] for b in blocks], axis=-2),
                               np.concatenate([b[1] for b in blocks], axis=0))
                 return out

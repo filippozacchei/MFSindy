@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from mfsindy.experiments import cli_overrides
 from mfsindy.cases.vorticity_flow import (
     VorticityMultiTrajectoryGLSConfig,
     run_vorticity_multi_trajectory_gls_experiment,
 )
+from mfsindy.experiments import cli_overrides
 
 warnings.filterwarnings("ignore")
 
