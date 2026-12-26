@@ -20,14 +20,20 @@ preferred-citation:
   title: "Multi-Fidelity SINDy: Sparse Discovery of Nonlinear Dynamical Systems with Fidelity-Weighted Measurements"
   authors:
     - family-names: Zacchei
-      given-names: F.
+      given-names: Filippo
     - family-names: Larrañaga
-      given-names: A.
+      given-names: Ana
     - family-names: Frangi
-      given-names: A.
+      given-names: Attilio
     - family-names: Manzoni
-      given-names: A.
+      given-names: Andrea
     - family-names: Brunton
-      given-names: S. L.
-  status: submitted
-  journal: "Computer Methods in Applied Mechanics and Engineering"
+      given-names: Steven L.
+  status: preprint
+  year: 2026
+  journal: "arXiv preprint arXiv:2606.15690"
+  url: "https://arxiv.org/abs/2606.15690"
+  identifiers:
+    - type: doi
+      value: 10.48550/arXiv.2606.15690
+      description: arXiv
