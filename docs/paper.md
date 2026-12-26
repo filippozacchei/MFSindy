@@ -13,7 +13,7 @@ committed, so the figures and tables can be checked without rerunning any experi
 | Duplicate test functions dropped | `drop_duplicate_domains`, `DedupedWeakPDELibrary` (same file) |
 | Estimator: bagged STLSQ, threshold per equation by BIC | `BICEnsembleSTLSQ` in `src/mfsindy/experiments/selection.py` |
 | Support chosen by the spread of the bagged coefficients | `select_support` (same file); a support needs at least `MIN_ROWS_PER_TERM = 2` rows per library term |
-| Validity ratio $\kappa$ of the covariance model (descriptive only, see [below](#not-in-the-paper)) | `weak_validity_ratio` (ODEs), `pde_weak_validity_ratio` (PDEs) in `weighted_weak_pde_library.py`; per case `<case>_kappa_by_support` |
+| Validity ratio $\kappa$ of the covariance model (Appendix A.1) | `weak_validity_ratio` (ODEs), `pde_weak_validity_ratio` (PDEs) in `weighted_weak_pde_library.py`; per case `<case>_kappa_by_support` |
 | Noise variance estimated from data | `estimate_noise_variance` in `src/mfsindy/noise_estimation.py` |
 
 The [Methodology](methodology.md) page describes each of these in words.
@@ -73,12 +73,17 @@ contain the true dynamics, and the Part I strategies scored on a 10 s forecast.
 
 All figure scripts read only the committed tables and write to `results/figures/`.
 
-| Output | Script |
-| --- | --- |
-| Multi-fidelity data (`mf_data_ode`, `mf_data_pde`) | `scripts/make_data_figure.py` |
-| Part I and Part II results (`part1_results`, `part2_results`) | `scripts/make_results_figures.py` |
-| Part III figures (`double_pendulum_*`) | `scripts/make_part3_figures.py` |
-| Paired significance tests (`results/paired_tests.csv`) | `scripts/paired_tests.py` |
+Figure and table numbers are those of the arXiv version
+([2606.15690v2](https://arxiv.org/abs/2606.15690v2)).
+
+| Paper | Output | Script |
+| --- | --- | --- |
+| Fig. 2 | Multi-fidelity data (`mf_data_ode`, `mf_data_pde`) | `scripts/make_data_figure.py` |
+| Figs. 3, 4 | Part I and Part II results (`part1_results`, `part2_results`) | `scripts/make_results_figures.py` |
+| Figs. 5–9 | Part III figures (`double_pendulum_*`) | `scripts/make_part3_figures.py` |
+| Table 1 | Part III forecasting metrics | [Part III notebook](notebooks/double_pendulum/part3.ipynb) |
+| Figs. 10, 11 | Accuracy at every candidate support against $\kappa$ (`kappa_accuracy_part1`, `kappa_accuracy_part2`) | `scripts/make_kappa_figure.py` (reads `results/kappa/`; `--tables` recomputes the Part I and II tables) |
+| | Paired significance tests (`results/paired_tests.csv`) | `scripts/paired_tests.py` |
 
 `results/paired_tests.csv` compares strategies run by run: the median error ratio, the share of
 runs won and a Wilcoxon signed-rank test on the coefficient error; the exact-support rates and an
@@ -113,21 +118,9 @@ Then regenerate the figures and tables:
 python scripts/make_data_figure.py
 python scripts/make_results_figures.py
 python scripts/make_part3_figures.py
+python scripts/make_kappa_figure.py
 python scripts/paired_tests.py
 ```
-
-## Not in the paper
-
-The repository also holds diagnostics that were run while preparing the paper. None of the paper's
-tables or figures depends on them, and none of them writes to `examples/<case>/results/`.
-
-| What | Where |
-| --- | --- |
-| Accuracy at every candidate support against $\kappa$ (`kappa_accuracy_*`) | `scripts/make_kappa_figure.py`, cached tables in `results/kappa/` (`--tables` recomputes them) |
-| Sensitivity to the fixed design choices (test-function overlap, polynomial degree, support grid) | `scripts/sensitivity.py`, writes `results/sensitivity/` |
-| Errors-in-variables score from the noisy data and the noise model | `scripts/cluster/eiv_check.py` |
-| Reliability ratio $\hat\lambda$ of the fitted terms, from the stored selections | `scripts/cluster/lam_check.py` |
-| Checks before an isothermal-flow run at a new grid (clean-data residual, peak memory) | `scripts/cluster/check_ns.py` |
 
 ## Supplementary checks
 
@@ -140,3 +133,5 @@ These are not needed for the paper's results, and are kept for transparency:
   was superseded by the reliability ratio in `lam_check.py`).
 - `scripts/cluster/check_ns.py`: checks of the isothermal-flow setup at a new grid before a full
   run.
+- `scripts/make_kappa_figure.py` also draws `kappa_accuracy_isothermal`, the isothermal flow alone
+  against $\kappa$; the paper shows only Figures 10 and 11.

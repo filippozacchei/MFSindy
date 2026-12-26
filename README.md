@@ -50,6 +50,7 @@ experiments:
 python scripts/make_data_figure.py
 python scripts/make_results_figures.py    # Parts I and II
 python scripts/make_part3_figures.py      # Part III
+python scripts/make_kappa_figure.py       # Appendix B (accuracy against κ)
 python scripts/paired_tests.py            # results/paired_tests.csv
 ```
 
@@ -64,9 +65,9 @@ python examples/double_pendulum/main3.py  # Part III
 
 A rerun overwrites the committed tables; `git checkout examples/` restores them. The full study
 ran with the PBS scripts in `scripts/cluster/`, which expect a conda environment named `sindy`
-(`CONDA_ROOT` defaults to `~/miniconda3`). `scripts/make_kappa_figure.py`, `scripts/sensitivity.py` and
-the diagnostics in `scripts/cluster/` are not used in the paper; the
-[Paper ↔ code](https://filippozacchei.github.io/MFSindy/paper/#not-in-the-paper) page lists them.
+(`CONDA_ROOT` defaults to `~/miniconda3`). `scripts/sensitivity.py` and the diagnostics in
+`scripts/cluster/` are not used in the paper; the
+[Paper ↔ code](https://filippozacchei.github.io/MFSindy/paper/#supplementary-checks) page lists them.
 
 ## Citation
 
