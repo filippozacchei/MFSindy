@@ -64,8 +64,14 @@ python examples/double_pendulum/main3.py  # Part III
 
 A rerun overwrites the committed tables; `git checkout examples/` restores them. The full study
 ran with the PBS scripts in `scripts/cluster/`, which expect a conda environment named `sindy`
-(`CONDA_ROOT` defaults to `~/miniconda3`). `scripts/make_kappa_figure.py` and the diagnostics in
-`scripts/cluster/` produce supplementary material that is not in the paper.
+(`CONDA_ROOT` defaults to `~/miniconda3`). `scripts/make_kappa_figure.py`, `scripts/sensitivity.py` and
+the diagnostics in `scripts/cluster/` are not used in the paper; the
+[Paper ↔ code](https://filippozacchei.github.io/MFSindy/paper/#not-in-the-paper) page lists them.
+
+## Citation
+
+If you use this code, please cite the paper; `CITATION.cff` has the reference (GitHub shows it
+under "Cite this repository").
 
 ## License
 

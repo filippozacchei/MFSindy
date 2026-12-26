@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "MF-SINDy: multi-fidelity weak-form SINDy with heteroscedastic noise weighting"
+type: software
+authors:
+  - family-names: Zacchei
+    given-names: Filippo
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/filippozacchei/MFSindy"
+url: "https://filippozacchei.github.io/MFSindy/"
+keywords:
+  - sindy
+  - system identification
+  - weak form
+  - multi-fidelity
+  - generalized least squares
+preferred-citation:
+  type: article
+  title: "Multi-Fidelity SINDy: Sparse Discovery of Nonlinear Dynamical Systems with Fidelity-Weighted Measurements"
+  authors:
+    - family-names: Zacchei
+      given-names: F.
+    - family-names: Larrañaga
+      given-names: A.
+    - family-names: Frangi
+      given-names: A.
+    - family-names: Manzoni
+      given-names: A.
+    - family-names: Brunton
+      given-names: S. L.
+  status: submitted
+  journal: "Computer Methods in Applied Mechanics and Engineering"
